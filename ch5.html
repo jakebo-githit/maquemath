@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第五单元 · 分数的初步认识 · 小麻雀数学</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'PingFang SC','Microsoft YaHei',sans-serif;
+  background:linear-gradient(160deg,#f953c6 0%,#b91d73 100%);
+  min-height:100vh;
+}
+header {
+  text-align:center; padding:1.5rem 1rem 1rem;
+  background:rgba(255,255,255,.15); backdrop-filter:blur(8px);
+}
+.back-btn {
+  display:inline-flex; align-items:center; gap:.4rem;
+  background:rgba(255,255,255,.3); border:none; border-radius:50px;
+  padding:.4rem 1rem; color:#fff; font-size:.95rem; cursor:pointer;
+  text-decoration:none; margin-bottom:.8rem; transition:background .2s;
+}
+.back-btn:hover { background:rgba(255,255,255,.5); }
+header h1 { color:#fff; font-size:clamp(1.5rem,4vw,2.2rem);
+  text-shadow:0 2px 8px rgba(0,0,0,.2); }
+header p { color:rgba(255,255,255,.85); margin-top:.3rem; }
+.star-bar { display:inline-flex; align-items:center; gap:.5rem;
+  background:rgba(255,255,255,.25); border-radius:50px;
+  padding:.35rem 1rem; color:#fff; font-weight:700; margin-top:.6rem; }
+
+.lesson-tabs {
+  display:flex; gap:.6rem; justify-content:center;
+  padding:1rem; flex-wrap:wrap;
+}
+.tab-btn {
+  background:rgba(255,255,255,.3); border:2px solid rgba(255,255,255,.5);
+  border-radius:50px; padding:.5rem 1.2rem; color:#fff;
+  font-size:.95rem; font-weight:700; cursor:pointer; transition:all .2s;
+}
+.tab-btn.active {
+  background:#fff; color:#b91d73; border-color:#fff;
+  box-shadow:0 4px 12px rgba(0,0,0,.15);
+}
+
+.lesson-panel { display:none; }
+.lesson-panel.active { display:block; }
+
+.lesson-card {
+  background:#fff; border-radius:24px; margin:0 1rem 1.5rem;
+  padding:1.5rem; box-shadow:0 6px 24px rgba(0,0,0,.12);
+  max-width:700px; margin-left:auto; margin-right:auto;
+}
+
+.step-dots { display:flex; gap:8px; margin-bottom:1.2rem; }
+.step-dot { width:12px; height:12px; border-radius:50%; background:#ddd; transition:background .3s; }
+.step-dot.active { background:#f953c6; }
+.step-dot.done   { background:#00c853; }
+
+.t-step { display:none; }
+.t-step.active { display:block; animation:fadeSlide .4s ease; }
+@keyframes fadeSlide {
+  from { opacity:0; transform:translateX(20px); }
+  to   { opacity:1; transform:translateX(0); }
+}
+
+.step-nav { display:flex; gap:.8rem; margin-top:1.2rem; flex-wrap:wrap; }
+.btn-prev { background:#f0f0f0; border:none; border-radius:50px;
+  padding:.5rem 1.2rem; font-size:.95rem; cursor:pointer; color:#666; }
+.btn-next {
+  background:linear-gradient(135deg,#f953c6,#b91d73);
+  border:none; border-radius:50px; padding:.5rem 1.4rem;
+  font-size:.95rem; font-weight:700; color:#fff; cursor:pointer;
+  transition:transform .2s; box-shadow:0 3px 10px rgba(249,83,198,.4);
+}
+.btn-next:hover { transform:scale(1.05); }
+
+h2.lesson-title { font-size:1.3rem; color:#333; margin-bottom:.8rem; }
+.story-box {
+  background:linear-gradient(135deg,#fce4ec,#f8bbd0);
+  border-radius:16px; padding:1rem 1.2rem; margin:.8rem 0;
+  border-left:4px solid #e91e63; font-size:1rem; line-height:1.6;
+}
+.story-box .bird { font-size:1.8rem; }
+.highlight { color:#b91d73; font-weight:800; font-size:1.15em; }
+
+/* 分数图形 */
+.frac-display {
+  display:inline-flex; flex-direction:column; align-items:center;
+  font-size:1.6rem; font-weight:800; line-height:1.2;
+  margin:.3rem .8rem;
+}
+.frac-line { width:100%; height:3px; background:#b91d73; margin:.1rem 0; }
+.frac-num { color:#b91d73; }
+.frac-den { color:#333; }
+
+/* 披萨切分动画 */
+.pizza-wrap {
+  display:flex; gap:1.5rem; align-items:center; justify-content:center;
+  flex-wrap:wrap; margin:1rem 0;
+}
+.pizza-svg { cursor:pointer; transition:transform .2s; }
+.pizza-svg:hover { transform:scale(1.05); }
+
+/* 交互折纸 */
+.fold-container {
+  display:flex; flex-direction:column; align-items:center; gap:1rem; margin:1rem 0;
+}
+.fold-row {
+  display:flex; gap:0; cursor:pointer; border:2px solid #e91e63; border-radius:8px; overflow:hidden;
+}
+.fold-cell {
+  width:50px; height:50px; transition:background .3s; display:flex;
+  align-items:center; justify-content:center; font-size:.7rem; font-weight:700; color:#fff;
+}
+.fold-cell.filled { background:#f953c6; }
+.fold-cell.empty  { background:#fce4ec; }
+.fold-cell.empty-text { color:#e91e63; }
+
+/* 分数比较 */
+.compare-frac {
+  display:flex; align-items:center; gap:1rem; justify-content:center; margin:1rem 0;
+  flex-wrap:wrap;
+}
+.frac-bar-wrap { display:flex; flex-direction:column; align-items:center; gap:.4rem; }
+.frac-bar-label { font-size:.9rem; font-weight:700; color:#333; }
+.frac-bar-full {
+  width:200px; height:30px; background:#fce4ec; border:2px solid #e91e63; border-radius:6px;
+  position:relative; overflow:hidden;
+}
+.frac-bar-fill {
+  height:100%; background:linear-gradient(90deg,#f953c6,#b91d73);
+  border-radius:4px; transition:width .8s ease;
+}
+
+/* 阴影图 */
+.shade-grid {
+  display:grid; gap:2px; margin:0 auto;
+}
+.shade-cell {
+  width:44px; height:44px; border:2px solid #e91e63; border-radius:4px;
+  cursor:pointer; transition:background .2s;
+}
+.shade-cell.shaded { background:#f953c6; }
+.shade-cell.unshaded { background:#fce4ec; }
+
+/* quiz */
+.quiz-section { display:none; margin-top:1.2rem; }
+.quiz-section.show { display:block; }
+.quiz-title { font-size:1.05rem; font-weight:800; color:#333; margin-bottom:1rem;
+  padding:.6rem 1rem; background:#f8f9fa; border-radius:12px; }
+.q-block { margin-bottom:1.2rem; }
+.q-text { font-size:1rem; font-weight:600; color:#333; margin-bottom:.6rem; }
+.opts { display:flex; gap:.6rem; flex-wrap:wrap; }
+.opt-btn {
+  background:#f0f0f0; border:2px solid #ddd; border-radius:50px;
+  padding:.5rem 1.1rem; font-size:.95rem; cursor:pointer; transition:all .2s; font-weight:600;
+}
+.opt-btn:hover:not([disabled]) { background:#fce4ec; border-color:#f953c6; }
+.opt-btn.correct { background:#d4edda; border-color:#28a745; color:#155724; }
+.opt-btn.wrong   { background:#f8d7da; border-color:#dc3545; color:#721c24; }
+.feedback { margin-top:.5rem; font-size:.9rem; font-weight:700; min-height:1.2em; }
+.feedback.ok  { color:#28a745; }
+.feedback.err { color:#dc3545; }
+.hint-btn {
+  background:none; border:1.5px dashed #aaa; border-radius:50px;
+  padding:.3rem .8rem; font-size:.82rem; color:#888; cursor:pointer; margin-top:.4rem;
+}
+.hint-btn:hover { border-color:#f953c6; color:#f953c6; }
+.hint-box { display:none; background:#fce4ec; border-radius:10px;
+  padding:.6rem 1rem; margin-top:.5rem; font-size:.88rem;
+  color:#880e4f; border-left:3px solid #f953c6; }
+.hint-box.show { display:block; }
+
+.done-card { display:none; text-align:center;
+  background:linear-gradient(135deg,#fce4ec,#f8bbd0);
+  border-radius:20px; padding:2rem; margin-top:1rem; }
+.done-card.show { display:block; animation:popIn .5s ease; }
+@keyframes popIn {
+  0% { transform:scale(0.7); opacity:0; }
+  100% { transform:scale(1); opacity:1; }
+}
+.done-star { font-size:3rem; }
+.done-card h3 { font-size:1.4rem; color:#b91d73; margin:.5rem 0; }
+.done-card p  { color:#555; margin-bottom:1rem; }
+.to-reward-btn {
+  display:inline-block; background:linear-gradient(135deg,#f7971e,#ffd200);
+  border:none; border-radius:50px; padding:.6rem 1.5rem;
+  font-size:1rem; font-weight:800; color:#333; cursor:pointer;
+  text-decoration:none; box-shadow:0 4px 12px rgba(247,151,30,.4); transition:transform .2s;
+}
+.to-reward-btn:hover { transform:scale(1.05); }
+.fly-star { position:fixed; pointer-events:none; z-index:999;
+  font-size:1.8rem; animation:flyStar 1s ease-out forwards; }
+@keyframes flyStar {
+  0%   { opacity:1; transform:translate(-50%,-50%) scale(1); }
+  100% { opacity:0; transform:translate(-50%,-200%) scale(1.5); }
+}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html" class="back-btn">← 返回目录</a>
+  <h1>🍕 第五单元 · 分数的初步认识</h1>
+  <p>认识几分之几，比较分数大小</p>
+  <div class="star-bar">⭐ <span id="starCount">0</span> 颗星</div>
+</header>
+
+<div class="lesson-tabs">
+  <button class="tab-btn active" onclick="switchLesson(1)">🍕 课时1·认识分数</button>
+  <button class="tab-btn"        onclick="switchLesson(2)">📊 课时2·比较大小</button>
+  <button class="tab-btn"        onclick="switchLesson(3)">🔢 课时3·分数计算</button>
+</div>
+
+<!-- ======= 课时1：认识分数 ======= -->
+<div class="lesson-panel active" id="lp1">
+  <div class="lesson-card">
+    <div class="step-dots" id="dots1"></div>
+
+    <div class="t-step active" id="l1s0">
+      <h2 class="lesson-title">🍕 把一个东西平均分！</h2>
+      <div class="story-box">
+        <span class="bird">🐦</span>
+        "两个好朋友要平均分一个披萨，每人得到多少？不能用整数来表示了，要用<b>分数</b>！"
+      </div>
+      <div class="pizza-wrap">
+        <svg class="pizza-svg" width="120" height="120" viewBox="0 0 120 120" onclick="splitPizza()">
+          <circle cx="60" cy="60" r="55" fill="#f9a825" stroke="#f57f17" stroke-width="3"/>
+          <text x="60" y="68" text-anchor="middle" font-size="40">🍕</text>
+        </svg>
+        <div style="font-size:1.5rem; color:#888;">÷ 2 =</div>
+        <svg id="pizzaHalf" width="120" height="120" viewBox="0 0 120 120" style="opacity:0; transition:opacity .5s;">
+          <clipPath id="halfClip">
+            <rect x="60" y="5" width="55" height="110"/>
+          </clipPath>
+          <circle cx="60" cy="60" r="55" fill="#f9a825" stroke="#f57f17" stroke-width="3" clip-path="url(#halfClip)"/>
+          <line x1="60" y1="5" x2="60" y2="115" stroke="#f57f17" stroke-width="3"/>
+          <text x="80" y="68" text-anchor="middle" font-size="24">🍕</text>
+        </svg>
+        <div id="halfLabel" style="opacity:0; transition:opacity .5s;">
+          <div class="frac-display">
+            <div class="frac-num">1</div>
+            <div class="frac-line"></div>
+            <div class="frac-den">2</div>
+          </div>
+          <p style="font-size:.85rem;color:#666;text-align:center;">二分之一</p>
+        </div>
+      </div>
+      <button onclick="splitPizza()" style="background:linear-gradient(135deg,#f953c6,#b91d73);border:none;border-radius:50px;padding:.5rem 1.2rem;color:#fff;font-weight:700;cursor:pointer;">✂️ 分披萨！</button>
+      <div class="step-nav">
+        <button class="btn-next" onclick="nextOrQuiz(1)">下一步 →</button>
+      </div>
+    </div>
+
+    <div class="t-step" id="l1s1">
+      <h2 class="lesson-title">📖 分数的各部分名称</h2>
+      <div style="display:flex; justify-content:center; margin:1.2rem 0; gap:2rem; flex-wrap:wrap; align-items:center;">
+        <div style="text-align:center;">
+          <div style="font-size:1.4rem; font-weight:800; color:#666;">分子</div>
+          <div style="font-size:3rem; font-weight:800; color:#f953c6; line-height:1;">3</div>
+          <div style="width:60px; height:4px; background:#b91d73; margin:.3rem auto;"></div>
+          <div style="font-size:3rem; font-weight:800; color:#333; line-height:1;">4</div>
+          <div style="font-size:1.4rem; font-weight:800; color:#666;">分母</div>
+          <div style="width:60px; height:4px; background:#b91d73; margin:.3rem auto;"></div>
+          <div style="font-size:.85rem; color:#888;">分数线</div>
+        </div>
+        <div style="background:#fce4ec; border-radius:16px; padding:1rem; max-width:240px;">
+          <p style="font-size:.95rem; color:#880e4f; line-height:1.8;">
+            <b>分母（4）：</b>把一个整体平均分成<b>4份</b><br>
+            <b>分子（3）：</b>取了其中的<b>3份</b><br>
+            <b>读作：</b>四分之三
+          </p>
+        </div>
+      </div>
+      <!-- 各种分数演示 -->
+      <div style="display:flex; gap:1rem; flex-wrap:wrap; justify-content:center; margin:.8rem 0;">
+        <canvas id="fracCanvas1" width="90" height="90" style="border-radius:8px; cursor:pointer;" onclick="this.setAttribute('data-n','1')"></canvas>
+        <canvas id="fracCanvas2" width="90" height="90" style="border-radius:8px;"></canvas>
+        <canvas id="fracCanvas3" width="90" height="90" style="border-radius:8px;"></canvas>
+      </div>
+      <p id="fracLabel" style="text-align:center; font-size:.9rem; color:#666; margin-top:.4rem;">↑ 不同的分数图形</p>
+      <div class="step-nav">
+        <button class="btn-prev" onclick="prevStep(1)">← 上一步</button>
+        <button class="btn-next" onclick="nextOrQuiz(1)">下一步 →</button>
+      </div>
+    </div>
+
+    <div class="t-step" id="l1s2">
+      <h2 class="lesson-title">✋ 动手折纸，感受分数！</h2>
+      <div class="story-box">
+        <span class="bird">🐦</span>
+        "点击下面的格子，给图形涂色！看看涂色部分是整体的几分之几？"
+      </div>
+      <!-- 交互涂色 -->
+      <div style="display:flex; gap:1.5rem; justify-content:center; flex-wrap:wrap; margin:1rem 0;">
+        <div style="text-align:center;">
+          <p style="font-size:.85rem; color:#666; margin-bottom:.5rem;">把 1/2 涂色（共2格，涂1格）</p>
+          <div class="shade-grid" id="shade1" style="grid-template-columns:repeat(2,44px);">
+            <div class="shade-cell unshaded" onclick="toggleShade(this,'shade1')"></div>
+            <div class="shade-cell unshaded" onclick="toggleShade(this,'shade1')"></div>
+          </div>
+          <div id="shade1Result" style="font-size:.85rem; color:#b91d73; font-weight:700; margin-top:.3rem;"></div>
+        </div>
+        <div style="text-align:center;">
+          <p style="font-size:.85rem; color:#666; margin-bottom:.5rem;">把 3/4 涂色（共4格，涂3格）</p>
+          <div class="shade-grid" id="shade2" style="grid-template-columns:repeat(2,44px);">
+            <div class="shade-cell unshaded" onclick="toggleShade(this,'shade2')"></div>
+            <div class="shade-cell unshaded" onclick="toggleShade(this,'shade2')"></div>
+            <div class="shade-cell unshaded" onclick="toggleShade(this,'shade2')"></div>
+            <div class="shade-cell unshaded" onclick="toggleShade(this,'shade2')"></div>
+          </div>
+          <div id="shade2Result" style="font-size:.85rem; color:#b91d73; font-weight:700; margin-top:.3rem;"></div>
+        </div>
+        <div style="text-align:center;">
+          <p style="font-size:.85rem; color:#666; margin-bottom:.5rem;">自由涂色（共6格）</p>
+          <div class="shade-grid" id="shade3" style="grid-template-columns:repeat(3,44px);">
+            <div class="shade-cell unshaded" onclick="toggleShade(this,'shade3')"></div>
+            <div class="shade-cell unshaded" onclick="toggleShade(this,'shade3')"></div>
+            <div class="shade-cell unshaded" onclick="toggleShade(this,'shade3')"></div>
+            <div class="shade-cell unshaded" onclick="toggleShade(this,'shade3')"></div>
+            <div class="shade-cell unshaded" onclick="toggleShade(this,'shade3')"></div>
+            <div class="shade-cell unshaded" onclick="toggleShade(this,'shade3')"></div>
+          </div>
+          <div id="shade3Result" style="font-size:.85rem; color:#b91d73; font-weight:700; margin-top:.3rem;"></div>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-prev" onclick="prevStep(1)">← 上一步</button>
+        <button class="btn-next" onclick="nextOrQuiz(1)">开始练习 ✏️</button>
+      </div>
+    </div>
+
+    <div class="quiz-section" id="quiz1">
+      <div class="quiz-title">✏️ 分数认识测试</div>
+      <div id="q1Container"></div>
+      <div class="done-card" id="done1">
+        <div class="done-star">⭐⭐⭐</div>
+        <h3>分数小能手！太棒了！</h3>
+        <p>分数的初步认识掌握 ✅</p>
+        <a href="rewards.html" class="to-reward-btn">🏆 去兑换奖励</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= 课时2：比较大小 ======= -->
+<div class="lesson-panel" id="lp2">
+  <div class="lesson-card">
+    <div class="step-dots" id="dots2"></div>
+
+    <div class="t-step active" id="l2s0">
+      <h2 class="lesson-title">📊 同分母分数比大小</h2>
+      <div class="story-box">
+        <span class="bird">🐦</span>
+        "分母相同时，分子大的分数更大！就像同一块蛋糕，取的块数越多，就越多！"
+      </div>
+      <!-- 条形对比 -->
+      <div class="compare-frac">
+        <div class="frac-bar-wrap">
+          <div class="frac-bar-label">1/4</div>
+          <div class="frac-bar-full">
+            <div class="frac-bar-fill" id="bar1" style="width:25%;"></div>
+          </div>
+        </div>
+        <div style="font-size:1.5rem; color:#888; align-self:center;">&lt;</div>
+        <div class="frac-bar-wrap">
+          <div class="frac-bar-label">3/4</div>
+          <div class="frac-bar-full">
+            <div class="frac-bar-fill" id="bar2" style="width:75%;"></div>
+          </div>
+        </div>
+      </div>
+      <div style="background:#fce4ec; border-radius:14px; padding:1rem; margin:.8rem 0;">
+        <p style="font-size:.95rem; color:#880e4f; font-weight:700;">
+          分母相同时：分子大 → 分数大<br>
+          例：2/5 &lt; 4/5 &lt; 5/5（分母都是5）
+        </p>
+      </div>
+      <div class="step-nav">
+        <button class="btn-next" onclick="nextOrQuiz(2)">下一步 →</button>
+      </div>
+    </div>
+
+    <div class="t-step" id="l2s1">
+      <h2 class="lesson-title">📊 同分子分数比大小</h2>
+      <div class="story-box">
+        <span class="bird">🐦</span>
+        "分子相同时，分母大的反而更小！这是为什么？因为分的份数越多，每份就越小！"
+      </div>
+      <div class="compare-frac">
+        <div class="frac-bar-wrap">
+          <div class="frac-bar-label">1/2</div>
+          <div class="frac-bar-full"><div class="frac-bar-fill" style="width:50%;"></div></div>
+        </div>
+        <div style="font-size:1.5rem; color:#888; align-self:center;">&gt;</div>
+        <div class="frac-bar-wrap">
+          <div class="frac-bar-label">1/4</div>
+          <div class="frac-bar-full"><div class="frac-bar-fill" style="width:25%;"></div></div>
+        </div>
+      </div>
+      <div style="background:#fce4ec; border-radius:14px; padding:1rem; margin:.8rem 0;">
+        <p style="font-size:.95rem; color:#880e4f; font-weight:700;">
+          分子相同时：分母大 → 分数小<br>
+          例：1/2 &gt; 1/3 &gt; 1/6（分子都是1）
+        </p>
+      </div>
+      <div class="step-nav">
+        <button class="btn-prev" onclick="prevStep(2)">← 上一步</button>
+        <button class="btn-next" onclick="nextOrQuiz(2)">开始练习 ✏️</button>
+      </div>
+    </div>
+
+    <div class="quiz-section" id="quiz2">
+      <div class="quiz-title">✏️ 比较分数大小</div>
+      <div id="q2Container"></div>
+      <div class="done-card" id="done2">
+        <div class="done-star">⭐⭐⭐</div>
+        <h3>分数比较，难不倒你！</h3>
+        <p>分数大小比较掌握 ✅</p>
+        <a href="rewards.html" class="to-reward-btn">🏆 去兑换奖励</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= 课时3：分数计算 ======= -->
+<div class="lesson-panel" id="lp3">
+  <div class="lesson-card">
+    <div class="step-dots" id="dots3"></div>
+
+    <div class="t-step active" id="l3s0">
+      <h2 class="lesson-title">🔢 同分母分数的加减法</h2>
+      <div class="story-box">
+        <span class="bird">🐦</span>
+        "分母相同的分数相加减，只需要把<b>分子相加减</b>，分母不变！就像把同一种单位的东西加起来一样！"
+      </div>
+      <div style="background:#fce4ec; border-radius:14px; padding:1.2rem; margin:.8rem 0; text-align:center;">
+        <div style="font-size:1.3rem; font-weight:800; color:#b91d73; margin-bottom:.8rem;">
+          1/5 + 2/5 = <span style="color:#f953c6;">3</span>/5
+        </div>
+        <p style="font-size:.9rem; color:#880e4f;">分子：1 + 2 = 3，分母不变还是 5</p>
+      </div>
+      <div style="background:#fce4ec; border-radius:14px; padding:1.2rem; margin:.8rem 0; text-align:center;">
+        <div style="font-size:1.3rem; font-weight:800; color:#b91d73; margin-bottom:.8rem;">
+          4/7 - 1/7 = <span style="color:#f953c6;">3</span>/7
+        </div>
+        <p style="font-size:.9rem; color:#880e4f;">分子：4 - 1 = 3，分母不变还是 7</p>
+      </div>
+      <!-- 视觉演示 -->
+      <canvas id="fracAddCanvas" width="300" height="80" style="width:100%; max-width:300px; display:block; margin:0 auto; border-radius:8px; background:#f8f9fa;"></canvas>
+      <p style="text-align:center; font-size:.8rem; color:#888; margin-top:.3rem;">1/4 + 2/4 = 3/4 的图形演示</p>
+      <div class="step-nav">
+        <button class="btn-next" onclick="nextOrQuiz(3)">开始练习 ✏️</button>
+      </div>
+    </div>
+
+    <div class="quiz-section" id="quiz3">
+      <div class="quiz-title">✏️ 分数加减法练习</div>
+      <div id="q3Container"></div>
+      <div class="done-card" id="done3">
+        <div class="done-star">⭐⭐⭐</div>
+        <h3>分数计算全会了！真棒！</h3>
+        <p>分数初步认识全部完成 ✅</p>
+        <a href="rewards.html" class="to-reward-btn">🏆 去兑换奖励</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// 星星
+const starEl = document.getElementById('starCount');
+let totalStars = parseInt(localStorage.getItem('mq_stars') || 0);
+starEl.textContent = totalStars;
+function earnStar(n=1) {
+  totalStars += n;
+  localStorage.setItem('mq_stars', totalStars);
+  starEl.textContent = totalStars;
+  const fly = document.createElement('div');
+  fly.className = 'fly-star'; fly.textContent = '⭐';
+  fly.style.cssText = `left:50%;top:60%;`;
+  document.body.appendChild(fly);
+  setTimeout(() => fly.remove(), 1000);
+  window.playStar?.();
+}
+
+// 披萨动画
+let pizzaSplit = false;
+function splitPizza() {
+  if (pizzaSplit) return;
+  pizzaSplit = true;
+  document.getElementById('pizzaHalf').style.opacity = '1';
+  document.getElementById('halfLabel').style.opacity = '1';
+}
+
+// 涂色互动
+function toggleShade(cell, gridId) {
+  cell.classList.toggle('shaded');
+  cell.classList.toggle('unshaded');
+  updateShadeResult(gridId);
+}
+function updateShadeResult(gridId) {
+  const grid = document.getElementById(gridId);
+  const cells = grid.querySelectorAll('.shade-cell');
+  const total = cells.length;
+  const shaded = grid.querySelectorAll('.shaded').length;
+  const result = document.getElementById(gridId + 'Result');
+  if (shaded > 0) {
+    result.textContent = `涂色了 ${shaded}/${total} = ${shaded > 0 ? shaded+'/' + total : '0'}`;
+  } else {
+    result.textContent = '';
+  }
+}
+
+// 分数加法canvas
+window.addEventListener('load', () => {
+  const cv = document.getElementById('fracAddCanvas');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const cellW = W / 4;
+  for (let i = 0; i < 4; i++) {
+    ctx.fillStyle = i < 3 ? '#f953c6' : '#fce4ec';
+    ctx.fillRect(i * cellW + 2, 10, cellW - 4, H - 20);
+    ctx.strokeStyle = '#e91e63';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(i * cellW + 2, 10, cellW - 4, H - 20);
+    if (i === 0) {
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('1/4', i*cellW+cellW/2, H/2+5);
+    } else if (i === 1) {
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('+2/4', i*cellW+cellW/2+15, H/2+5);
+    } else if (i === 2) {
+      // empty but colored (part of +2/4 visual)
+    }
+  }
+  ctx.fillStyle = '#b91d73'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('= 3/4', W/2, H - 2);
+});
+
+// 分数圆图
+window.addEventListener('load', () => {
+  const fracs = [{n:1,d:2,id:'fracCanvas1'},{n:2,d:3,id:'fracCanvas2'},{n:3,d:4,id:'fracCanvas3'}];
+  fracs.forEach(f => {
+    const cv = document.getElementById(f.id);
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const cx = 45, cy = 45, r = 40;
+    ctx.fillStyle = '#fce4ec';
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fill();
+    for (let i = 0; i < f.n; i++) {
+      const start = -Math.PI/2 + (Math.PI*2*i/f.d);
+      const end   = -Math.PI/2 + (Math.PI*2*(i+1)/f.d);
+      ctx.fillStyle = '#f953c6';
+      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,start,end); ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = '#e91e63'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
+    for (let i = 0; i < f.d; i++) {
+      const angle = -Math.PI/2 + (Math.PI*2*i/f.d);
+      ctx.beginPath(); ctx.moveTo(cx,cy);
+      ctx.lineTo(cx+r*Math.cos(angle),cy+r*Math.sin(angle)); ctx.stroke();
+    }
+    ctx.fillStyle = '#880e4f'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`${f.n}/${f.d}`, cx, cy+4);
+  });
+});
+
+// 课时切换
+function switchLesson(n) {
+  document.querySelectorAll('.lesson-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('lp'+n).classList.add('active');
+  document.querySelectorAll('.tab-btn')[n-1].classList.add('active');
+}
+
+// 步骤系统
+const lessonMaxStep = {1:3, 2:2, 3:1};
+const lessonCurStep = {1:0, 2:0, 3:0};
+
+function initDots(lesson) {
+  const container = document.getElementById('dots'+lesson);
+  if (!container || container.childElementCount > 0) return;
+  for (let i = 0; i < lessonMaxStep[lesson]; i++) {
+    const d = document.createElement('div');
+    d.className = 'step-dot' + (i===0?' active':'');
+    container.appendChild(d);
+  }
+}
+[1,2,3].forEach(initDots);
+
+function updateDots(lesson) {
+  const dots = document.querySelectorAll('#dots'+lesson+' .step-dot');
+  dots.forEach((d, i) => {
+    d.className = 'step-dot' + (i < lessonCurStep[lesson] ? ' done' : i === lessonCurStep[lesson] ? ' active' : '');
+  });
+}
+
+function goToStep(lesson, n) {
+  document.querySelectorAll(`#lp${lesson} .t-step`).forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(`l${lesson}s${n}`);
+  if (el) el.classList.add('active');
+  lessonCurStep[lesson] = n;
+  updateDots(lesson);
+}
+
+function nextOrQuiz(lesson) {
+  const next = lessonCurStep[lesson] + 1;
+  if (next < lessonMaxStep[lesson]) {
+    goToStep(lesson, next);
+  } else {
+    document.querySelectorAll(`#lp${lesson} .t-step`).forEach(s => s.classList.remove('active'));
+    document.getElementById('quiz'+lesson).classList.add('show');
+    initQuiz(lesson);
+  }
+}
+
+function prevStep(lesson) {
+  if (lessonCurStep[lesson] > 0) goToStep(lesson, lessonCurStep[lesson] - 1);
+}
+
+// 题目库
+const QUIZZES = {
+  1: [
+    { q:'把一个圆平均分成5份，其中的2份用分数表示是（　）', opts:['2/5','5/2','3/5','1/5'], a:'2/5', hint:'分母是总份数5，分子是取的份数2' },
+    { q:'下面哪个分数表示"把整体平均分成8份，取其中3份"？', opts:['3/8','8/3','5/8','1/3'], a:'3/8', hint:'分母=8（总份数），分子=3（取的份数）' },
+    { q:'3/7 的分母是（　）', opts:['3','7','10','4'], a:'7', hint:'分数线下面的数字是分母' },
+    { q:'下图有4格，涂色了1格，涂色部分是（　）', opts:['1/4','4/1','1/3','3/4'], a:'1/4', hint:'总共4格，涂了1格，所以是1/4' },
+  ],
+  2: [
+    { q:'比较大小：2/5 ○ 4/5', opts:['<','=','>','无法比较'], a:'<', hint:'分母相同，分子2<4，所以2/5<4/5' },
+    { q:'比较大小：1/3 ○ 1/6', opts:['>','=','<','无法比较'], a:'>', hint:'分子相同，分母3<6，分母小的分数反而更大' },
+    { q:'从小到大排列：1/2、1/4、1/3，正确顺序是（　）', opts:['1/4<1/3<1/2','1/2<1/3<1/4','1/3<1/2<1/4','1/4<1/2<1/3'], a:'1/4<1/3<1/2', hint:'分子相同，分母越大分数越小' },
+    { q:'比较大小：3/8 ○ 5/8', opts:['<','=','>','无法比较'], a:'<', hint:'分母相同（8），比较分子3和5' },
+  ],
+  3: [
+    { q:'1/6 + 2/6 = ？', opts:['3/6','3/12','2/6','1/3'], a:'3/6', hint:'分母相同，只加分子：1+2=3，分母不变是6' },
+    { q:'5/9 - 2/9 = ？', opts:['3/9','3/0','7/9','3/18'], a:'3/9', hint:'分母相同，只减分子：5-2=3，分母不变是9' },
+    { q:'1/4 + 1/4 + 1/4 = ？', opts:['3/4','3/12','1/4','3/3'], a:'3/4', hint:'三个1/4相加，分子1+1+1=3，分母不变是4' },
+    { q:'7/8 - 3/8 = ？', opts:['4/8','4/0','4/16','10/8'], a:'4/8', hint:'7-3=4，分母不变是8，所以答案是4/8' },
+  ],
+};
+
+const lessonDone  = {1:false, 2:false, 3:false};
+const lessonQIdx  = {1:0, 2:0, 3:0};
+const PRAISES = ['真棒！⭐','太厉害了！🌟','答对了！🎉','你真聪明！💪','继续加油！✨'];
+
+function initQuiz(lesson) {
+  if (lessonDone[lesson]) return;
+  renderQ(lesson);
+}
+
+function renderQ(lesson) {
+  const qs = QUIZZES[lesson];
+  const idx = lessonQIdx[lesson];
+  if (idx >= qs.length) { finishQuiz(lesson); return; }
+  const q = qs[idx];
+  const container = document.getElementById('q'+lesson+'Container');
+  container.innerHTML = `
+    <div class="q-block">
+      <div class="q-text">第${idx+1}题：${q.q}</div>
+      <div class="opts">${q.opts.map(o=>`<button class="opt-btn" onclick="answer(this,${lesson},'${o}'==='${q.a}')">${o}</button>`).join('')}</div>
+      <div class="feedback" id="fb${lesson}"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 提示</button>
+      <div class="hint-box">${q.hint}</div>
+    </div>`;
+}
+
+function answer(btn, lesson, isCorrect) {
+  const fb = document.getElementById('fb'+lesson);
+  btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    fb.className = 'feedback ok';
+    fb.textContent = PRAISES[Math.floor(Math.random()*PRAISES.length)];
+    earnStar();
+    window.playCorrect?.();
+    lessonQIdx[lesson]++;
+    setTimeout(() => renderQ(lesson), 1300);
+  } else {
+    btn.classList.add('wrong');
+    fb.className = 'feedback err';
+    window.playWrong?.();
+    fb.textContent = '再想想哦！🤔';
+    const hint = btn.closest('.q-block').querySelector('.hint-box');
+    if (hint) hint.classList.add('show');
+    setTimeout(() => {
+      btn.classList.remove('wrong');
+      btn.disabled = false;
+      btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.disabled = false);
+      fb.textContent = '';
+    }, 1200);
+  }
+}
+
+function showHint(btn) {
+  btn.nextElementSibling.classList.toggle('show');
+}
+
+function finishQuiz(lesson) {
+  lessonDone[lesson] = true;
+  const saved = parseInt(localStorage.getItem('mq_ch5')||0);
+  if (lesson > saved) localStorage.setItem('mq_ch5', lesson);
+  document.getElementById('done'+lesson).classList.add('show');
+  window.playComplete?.();
+}
+</script>
+<script src="sound.js"></script>
+</body>
+</html>

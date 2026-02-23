@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第三单元 · 测量 · 小麻雀数学</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'PingFang SC','Microsoft YaHei',sans-serif;
+  background:linear-gradient(160deg,#4facfe 0%,#00f2fe 100%);
+  min-height:100vh;
+}
+header {
+  text-align:center; padding:1.5rem 1rem 1rem;
+  background:rgba(255,255,255,.15); backdrop-filter:blur(8px);
+}
+.back-btn {
+  display:inline-flex; align-items:center; gap:.4rem;
+  background:rgba(255,255,255,.3); border:none; border-radius:50px;
+  padding:.4rem 1rem; color:#fff; font-size:.95rem; cursor:pointer;
+  text-decoration:none; margin-bottom:.8rem; transition:background .2s;
+}
+.back-btn:hover { background:rgba(255,255,255,.5); }
+header h1 { color:#fff; font-size:clamp(1.5rem,4vw,2.2rem);
+  text-shadow:0 2px 8px rgba(0,0,0,.2); }
+header p { color:rgba(255,255,255,.85); margin-top:.3rem; }
+.star-bar { display:inline-flex; align-items:center; gap:.5rem;
+  background:rgba(255,255,255,.25); border-radius:50px;
+  padding:.35rem 1rem; color:#fff; font-weight:700; margin-top:.6rem; }
+
+/* 课程标签 */
+.lesson-tabs {
+  display:flex; gap:.6rem; justify-content:center;
+  padding:1rem; flex-wrap:wrap;
+}
+.tab-btn {
+  background:rgba(255,255,255,.3); border:2px solid rgba(255,255,255,.5);
+  border-radius:50px; padding:.5rem 1.2rem; color:#fff;
+  font-size:.95rem; font-weight:700; cursor:pointer; transition:all .2s;
+}
+.tab-btn.active {
+  background:#fff; color:#4facfe; border-color:#fff;
+  box-shadow:0 4px 12px rgba(0,0,0,.15);
+}
+
+/* 课程面板 */
+.lesson-panel { display:none; }
+.lesson-panel.active { display:block; }
+
+.lesson-card {
+  background:#fff; border-radius:24px; margin:0 1rem 1.5rem;
+  padding:1.5rem; box-shadow:0 6px 24px rgba(0,0,0,.12);
+  max-width:700px; margin-left:auto; margin-right:auto;
+}
+
+/* 步骤系统 */
+.step-dots { display:flex; gap:8px; margin-bottom:1.2rem; }
+.step-dot {
+  width:12px; height:12px; border-radius:50%;
+  background:#ddd; transition:background .3s;
+}
+.step-dot.active { background:#4facfe; }
+.step-dot.done { background:#00c853; }
+
+.t-step { display:none; }
+.t-step.active { display:block; animation:fadeSlide .4s ease; }
+@keyframes fadeSlide {
+  from { opacity:0; transform:translateX(20px); }
+  to   { opacity:1; transform:translateX(0); }
+}
+
+.step-nav { display:flex; gap:.8rem; margin-top:1.2rem; flex-wrap:wrap; }
+.btn-prev {
+  background:#f0f0f0; border:none; border-radius:50px;
+  padding:.5rem 1.2rem; font-size:.95rem; cursor:pointer; color:#666;
+  transition:background .2s;
+}
+.btn-prev:hover { background:#e0e0e0; }
+.btn-next {
+  background:linear-gradient(135deg,#4facfe,#00f2fe);
+  border:none; border-radius:50px; padding:.5rem 1.4rem;
+  font-size:.95rem; font-weight:700; color:#fff; cursor:pointer;
+  transition:transform .2s; box-shadow:0 3px 10px rgba(79,172,254,.4);
+}
+.btn-next:hover { transform:scale(1.05); }
+
+/* 教学内容样式 */
+h2.lesson-title { font-size:1.3rem; color:#333; margin-bottom:.8rem; }
+.story-box {
+  background:linear-gradient(135deg,#e0f7fa,#b2ebf2);
+  border-radius:16px; padding:1rem 1.2rem; margin:.8rem 0;
+  border-left:4px solid #00acc1; font-size:1rem; line-height:1.6;
+}
+.story-box .bird { font-size:1.8rem; }
+.highlight { color:#f7971e; font-weight:800; font-size:1.15em; }
+.unit-card {
+  display:inline-flex; flex-direction:column; align-items:center;
+  background:linear-gradient(135deg,#4facfe,#00f2fe);
+  color:#fff; border-radius:16px; padding:.8rem 1.4rem;
+  margin:.4rem; font-weight:800; font-size:1.1rem;
+  box-shadow:0 4px 12px rgba(79,172,254,.4);
+}
+.unit-card small { font-size:.7rem; font-weight:400; margin-top:.2rem; opacity:.85; }
+
+/* 测量尺子 */
+.ruler-wrap { margin:1rem 0; overflow-x:auto; }
+.ruler {
+  display:flex; align-items:flex-end; gap:0;
+  background:#fff8e1; border:2px solid #ffc107;
+  border-radius:8px; padding:.5rem .5rem .3rem;
+  min-width:320px; position:relative;
+}
+.ruler-mark {
+  display:flex; flex-direction:column; align-items:center;
+  font-size:.65rem; color:#555;
+}
+.ruler-mark .tick { background:#555; }
+.ruler-mark.big .tick { width:2px; height:20px; }
+.ruler-mark.med .tick { width:1.5px; height:13px; }
+.ruler-mark.small .tick { width:1px; height:8px; }
+.ruler-label { margin-top:2px; }
+
+/* 比较卡片 */
+.compare-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:.8rem; margin:.8rem 0;
+}
+.compare-card {
+  border-radius:14px; padding:1rem; text-align:center;
+  font-size:.95rem; font-weight:600;
+}
+.compare-card .icon { font-size:2.2rem; display:block; margin-bottom:.4rem; }
+.compare-card small { font-size:.75rem; color:#666; font-weight:400; }
+
+/* 测量演示 */
+.measure-demo {
+  background:#f8f9fa; border-radius:16px; padding:1.2rem;
+  margin:.8rem 0; text-align:center;
+}
+.ruler-visual {
+  height:40px; background:linear-gradient(90deg,#fff9c4,#fff176);
+  border:2px solid #f9a825; border-radius:6px;
+  position:relative; margin:.8rem auto;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 4px;
+}
+.ruler-num {
+  font-size:.6rem; color:#5d4037; font-weight:700;
+  position:relative; top:8px;
+}
+.obj-line {
+  position:absolute; top:0; bottom:0;
+  border-left:3px solid #e53935;
+  border-right:3px solid #e53935;
+}
+
+/* 天平 */
+.scale-wrap { display:flex; justify-content:center; margin:1rem 0; }
+.balance-scale {
+  display:flex; flex-direction:column; align-items:center;
+  font-size:.9rem; gap:.3rem;
+}
+.scale-bar {
+  width:260px; height:6px; background:#795548; border-radius:3px;
+  position:relative; transition:transform .5s;
+}
+.scale-bar.left-heavy { transform:rotate(15deg); }
+.scale-bar.right-heavy { transform:rotate(-15deg); }
+.scale-bar.balanced { transform:rotate(0deg); }
+.scale-pan {
+  display:flex; gap:1.5rem; justify-content:space-between; width:280px;
+}
+.pan {
+  background:#f5f5f5; border:2px solid #9e9e9e; border-radius:50%;
+  width:100px; height:60px; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; font-size:.85rem; font-weight:700;
+}
+
+/* 数轴 */
+.number-line-wrap { margin:1rem 0; }
+.number-line {
+  position:relative; height:60px;
+  display:flex; align-items:center;
+  background:#f5f5f5; border-radius:8px; padding:0 .5rem;
+}
+.nl-line {
+  position:absolute; left:2%; right:2%; height:3px;
+  background:#4facfe; border-radius:2px; top:50%;
+}
+.nl-point {
+  position:absolute; width:14px; height:14px; border-radius:50%;
+  background:#f7971e; border:2px solid #fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.2);
+  top:50%; transform:translate(-50%,-50%);
+}
+.nl-label {
+  position:absolute; font-size:.7rem; color:#333;
+  top:calc(50% + 12px); transform:translateX(-50%);
+}
+
+/* 换算卡 */
+.convert-box {
+  background:linear-gradient(135deg,#e8f5e9,#c8e6c9);
+  border-radius:16px; padding:1.2rem;
+  border:2px solid #66bb6a; margin:.8rem 0; text-align:center;
+}
+.convert-formula {
+  font-size:1.4rem; font-weight:800; color:#2e7d32; letter-spacing:2px;
+}
+.convert-example {
+  font-size:.9rem; color:#388e3c; margin-top:.4rem;
+}
+
+/* 克千克演示 */
+.weight-demo {
+  display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:.8rem 0;
+}
+.weight-item {
+  background:#fff3e0; border-radius:14px; padding:.8rem;
+  text-align:center; border:2px solid #ffcc02;
+}
+.weight-item .w-icon { font-size:2rem; }
+.weight-item .w-val { font-size:1.1rem; font-weight:800; color:#f57c00; }
+.weight-item .w-name { font-size:.75rem; color:#888; }
+
+/* 测量互动 */
+.drag-ruler {
+  background:#fff9c4; border:2px dashed #f9a825;
+  border-radius:12px; padding:1rem; margin:.8rem 0;
+  text-align:center; min-height:80px;
+}
+
+/* 问题组 */
+.quiz-section { display:none; margin-top:1.2rem; }
+.quiz-section.show { display:block; }
+.quiz-title {
+  font-size:1.05rem; font-weight:800; color:#333; margin-bottom:1rem;
+  padding:.6rem 1rem; background:#f8f9fa; border-radius:12px;
+}
+.q-block { margin-bottom:1.2rem; }
+.q-text { font-size:1rem; font-weight:600; color:#333; margin-bottom:.6rem; }
+.opts { display:flex; gap:.6rem; flex-wrap:wrap; }
+.opt-btn {
+  background:#f0f0f0; border:2px solid #ddd; border-radius:50px;
+  padding:.5rem 1.1rem; font-size:.95rem; cursor:pointer;
+  transition:all .2s; font-weight:600;
+}
+.opt-btn:hover:not([disabled]) { background:#e3f2fd; border-color:#4facfe; }
+.opt-btn.correct { background:#d4edda; border-color:#28a745; color:#155724; }
+.opt-btn.wrong   { background:#f8d7da; border-color:#dc3545; color:#721c24; }
+.feedback {
+  margin-top:.5rem; font-size:.9rem; font-weight:700;
+  min-height:1.2em;
+}
+.feedback.ok  { color:#28a745; }
+.feedback.err { color:#dc3545; }
+.hint-btn {
+  background:none; border:1.5px dashed #aaa; border-radius:50px;
+  padding:.3rem .8rem; font-size:.82rem; color:#888; cursor:pointer;
+  margin-top:.4rem; transition:all .2s;
+}
+.hint-btn:hover { border-color:#f7971e; color:#f7971e; }
+.hint-box {
+  display:none; background:#fff8e1; border-radius:10px;
+  padding:.6rem 1rem; margin-top:.5rem; font-size:.88rem;
+  color:#5d4037; border-left:3px solid #f9a825;
+}
+.hint-box.show { display:block; }
+
+/* 完成卡 */
+.done-card {
+  display:none; text-align:center;
+  background:linear-gradient(135deg,#e8f5e9,#f1f8e9);
+  border-radius:20px; padding:2rem; margin-top:1rem;
+}
+.done-card.show { display:block; animation:popIn .5s ease; }
+@keyframes popIn {
+  0%  { transform:scale(.7); opacity:0; }
+  80% { transform:scale(1.05); }
+  100%{ transform:scale(1); opacity:1; }
+}
+.done-star { font-size:3rem; }
+.done-card h3 { font-size:1.4rem; color:#2e7d32; margin:.5rem 0; }
+.done-card p  { color:#555; margin-bottom:1rem; }
+.to-reward-btn {
+  display:inline-block; background:linear-gradient(135deg,#f7971e,#ffd200);
+  border:none; border-radius:50px; padding:.6rem 1.5rem;
+  font-size:1rem; font-weight:800; color:#333; cursor:pointer;
+  text-decoration:none; box-shadow:0 4px 12px rgba(247,151,30,.4);
+  transition:transform .2s;
+}
+.to-reward-btn:hover { transform:scale(1.05); }
+
+/* 悬浮星星 */
+.fly-star {
+  position:fixed; pointer-events:none; z-index:999;
+  font-size:1.8rem; animation:flyStar 1s ease-out forwards;
+}
+@keyframes flyStar {
+  0%   { opacity:1; transform:translate(-50%,-50%) scale(1); }
+  100% { opacity:0; transform:translate(-50%,-200%) scale(1.5); }
+}
+
+/* 厘米尺示意 */
+.cm-ruler {
+  display:flex; align-items:flex-end; gap:0;
+  background:#fff9c4; border:2px solid #f9a825;
+  border-radius:6px; padding:.5rem 0 .3rem;
+  overflow-x:auto; width:100%;
+}
+.cm-unit {
+  display:flex; align-items:flex-end; position:relative;
+  min-width:28px;
+}
+.cm-unit .cm-line { width:2px; background:#795548; }
+.cm-unit .cm-line.big { height:22px; }
+.cm-unit .cm-line.mid { height:15px; }
+.cm-unit .cm-line.small { height:9px; }
+.cm-unit .cm-num {
+  position:absolute; bottom:-18px; left:50%;
+  transform:translateX(-50%); font-size:.6rem; color:#5d4037;
+}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html" class="back-btn">← 返回目录</a>
+  <h1>📏 第三单元 · 测量</h1>
+  <p>毫米、分米、千米，克与千克</p>
+  <div class="star-bar">⭐ <span id="starCount">0</span> 颗星</div>
+</header>
+
+<div class="lesson-tabs">
+  <button class="tab-btn active" onclick="switchLesson(1)">📐 课时1·毫米和分米</button>
+  <button class="tab-btn"        onclick="switchLesson(2)">🛣️ 课时2·千米</button>
+  <button class="tab-btn"        onclick="switchLesson(3)">⚖️ 课时3·克与千克</button>
+</div>
+
+<!-- ======= 课时1：毫米和分米 ======= -->
+<div class="lesson-panel active" id="lp1">
+  <div class="lesson-card">
+    <div class="step-dots" id="dots1"></div>
+
+    <!-- step 1 -->
+    <div class="t-step active" id="l1s0">
+      <h2 class="lesson-title">📏 我们已经学过"厘米"和"米"</h2>
+      <div class="story-box">
+        <span class="bird">🐦</span>
+        小麻雀拿出一把尺子说："同学们，你们还记得吗？量铅笔用<b>厘米（cm）</b>，量教室用<b>米（m）</b>。但是，有些东西比1厘米还要<b>短很多</b>，有些东西比1厘米大一点……今天我们来认识新朋友！"
+      </div>
+      <div style="margin:.8rem 0; display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center;">
+        <div class="unit-card">mm<small>毫米</small></div>
+        <div style="font-size:1.5rem;color:#888;align-self:center;">←→</div>
+        <div class="unit-card" style="background:linear-gradient(135deg,#43e97b,#38f9d7);">cm<small>厘米</small></div>
+        <div style="font-size:1.5rem;color:#888;align-self:center;">←→</div>
+        <div class="unit-card" style="background:linear-gradient(135deg,#f7971e,#ffd200);color:#333;">dm<small>分米</small></div>
+        <div style="font-size:1.5rem;color:#888;align-self:center;">←→</div>
+        <div class="unit-card" style="background:linear-gradient(135deg,#a18cd1,#fbc2eb);">m<small>米</small></div>
+      </div>
+      <p style="color:#666;font-size:.9rem;text-align:center;margin-top:.5rem;">从小到大：毫米 → 厘米 → 分米 → 米</p>
+      <div class="step-nav">
+        <button class="btn-next" onclick="nextOrQuiz(1)">下一步 →</button>
+      </div>
+    </div>
+
+    <!-- step 2 -->
+    <div class="t-step" id="l1s1">
+      <h2 class="lesson-title">🔬 认识毫米（mm）</h2>
+      <div class="story-box">
+        <span class="bird">🐦</span>
+        "你看尺子上，每两个厘米数字之间，有<b>10</b>个小格，每一小格就是<b>1毫米</b>！"
+      </div>
+      <!-- 厘米尺放大演示 -->
+      <div style="margin:1rem 0; overflow-x:auto;">
+        <div style="min-width:280px; background:#fff9c4; border:2px solid #f9a825; border-radius:8px; padding:8px 4px 24px; position:relative; display:flex; gap:0;">
+          <div id="cmRuler" style="display:flex; align-items:flex-end;"></div>
+        </div>
+        <p style="font-size:.75rem; color:#888; text-align:center; margin-top:4px;">↑ 尺子放大图（0~3厘米）</p>
+      </div>
+      <div class="convert-box">
+        <div class="convert-formula">1 厘米 = 10 毫米</div>
+        <div class="convert-example">3厘米 = 30毫米 &nbsp;|&nbsp; 15毫米 = 1厘米5毫米</div>
+      </div>
+      <p style="font-size:.9rem;color:#555;">生活中的毫米：🪙硬币厚约<b>2mm</b>、信用卡厚约<b>1mm</b>、一张纸厚约<b>0.1mm</b></p>
+      <div class="step-nav">
+        <button class="btn-prev" onclick="prevStep(1)">← 上一步</button>
+        <button class="btn-next" onclick="nextOrQuiz(1)">下一步 →</button>
+      </div>
+    </div>
+
+    <!-- step 3 -->
+    <div class="t-step" id="l1s2">
+      <h2 class="lesson-title">📐 认识分米（dm）</h2>
+      <div class="story-box">
+        <span class="bird">🐦</span>
+        "10厘米合在一起，就是<b>1分米</b>！分米比厘米大，比米小。一本数学书的宽大约是<b>2分米</b>。"
+      </div>
+      <div class="convert-box">
+        <div class="convert-formula">1 分米 = 10 厘米</div>
+        <div class="convert-formula" style="font-size:1.1rem; margin-top:.4rem;">1 米 = 10 分米</div>
+        <div class="convert-example" style="margin-top:.5rem;">
+          5分米 = 50厘米 &nbsp;|&nbsp; 30厘米 = 3分米<br>
+          2米 = 20分米 &nbsp;|&nbsp; 15分米 = 1米5分米
+        </div>
+      </div>
+      <!-- 分米演示条 -->
+      <div style="margin:.8rem 0;">
+        <p style="font-size:.85rem;color:#666;margin-bottom:.3rem;">直观感受：1分米 ≈ 成人一只手掌的宽度</p>
+        <div style="display:flex; align-items:center; gap:.5rem;">
+          <div style="width:120px; height:28px; background:linear-gradient(90deg,#4facfe,#00f2fe); border-radius:6px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:.85rem;">1分米</div>
+          <div style="flex:1; height:28px; background:linear-gradient(90deg,#f7971e,#ffd200); border-radius:6px; display:flex; align-items:center; justify-content:center; color:#333; font-weight:700; font-size:.85rem; opacity:.4; pointer-events:none;">（2分米就是这么长）</div>
+        </div>
+        <div style="display:flex; margin-top:4px;">
+          <div style="width:120px; display:flex; justify-content:space-between;">
+            <span style="font-size:.6rem;color:#888;">0cm</span>
+            <span style="font-size:.6rem;color:#888;">10cm</span>
+          </div>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-prev" onclick="prevStep(1)">← 上一步</button>
+        <button class="btn-next" onclick="nextOrQuiz(1)">开始练习 ✏️</button>
+      </div>
+    </div>
+
+    <!-- quiz -->
+    <div class="quiz-section" id="quiz1">
+      <div class="quiz-title">✏️ 练一练——填写合适的单位</div>
+      <div id="q1Container"></div>
+      <div class="done-card" id="done1">
+        <div class="done-star">⭐⭐⭐</div>
+        <h3>太棒了！单位学得真好！</h3>
+        <p>已掌握：毫米、厘米、分米、米</p>
+        <a href="rewards.html" class="to-reward-btn">🏆 去兑换奖励</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= 课时2：千米 ======= -->
+<div class="lesson-panel" id="lp2">
+  <div class="lesson-card">
+    <div class="step-dots" id="dots2"></div>
+
+    <!-- step 1 -->
+    <div class="t-step active" id="l2s0">
+      <h2 class="lesson-title">🛣️ 比"米"更长的单位——千米（km）</h2>
+      <div class="story-box">
+        <span class="bird">🐦</span>
+        "小朋友，我们量教室用'米'，那量两个城市之间的距离用什么呢？答案是<b>千米</b>，也叫<b>公里</b>！"
+      </div>
+      <div class="convert-box" style="background:linear-gradient(135deg,#e3f2fd,#bbdefb); border-color:#42a5f5;">
+        <div class="convert-formula" style="color:#1565c0;">1 千米 = 1000 米</div>
+        <div class="convert-example" style="color:#1976d2;">km 也叫 公里（大路标上的单位！）</div>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-card" style="background:#e8f5e9; border:2px solid #66bb6a;">
+          <span class="icon">🏃</span>
+          <b>400米跑道</b><br>
+          <small>绕操场走2圈半 = 1千米</small>
+        </div>
+        <div class="compare-card" style="background:#e3f2fd; border:2px solid #42a5f5;">
+          <span class="icon">🚌</span>
+          <b>步行1千米</b><br>
+          <small>大约需要15分钟</small>
+        </div>
+        <div class="compare-card" style="background:#fce4ec; border:2px solid #f48fb1;">
+          <span class="icon">🚗</span>
+          <b>高速公路</b><br>
+          <small>速度：100千米/小时</small>
+        </div>
+        <div class="compare-card" style="background:#fff9c4; border:2px solid #f9a825;">
+          <span class="icon">✈️</span>
+          <b>飞机航线</b><br>
+          <small>北京到上海约1200千米</small>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-next" onclick="nextOrQuiz(2)">下一步 →</button>
+      </div>
+    </div>
+
+    <!-- step 2 -->
+    <div class="t-step" id="l2s1">
+      <h2 class="lesson-title">🔢 千米的换算</h2>
+      <div class="story-box">
+        <span class="bird">🐦</span>
+        "记住这个魔法数字：<b>1000</b>！千米换米，乘以1000；米换千米，除以1000。"
+      </div>
+      <div style="display:flex; gap:1rem; flex-wrap:wrap; justify-content:center; margin:1rem 0;">
+        <div style="background:linear-gradient(135deg,#4facfe,#00f2fe); border-radius:16px; padding:1rem 1.5rem; color:#fff; font-weight:800; font-size:1.1rem; text-align:center;">
+          ×1000<br>
+          <span style="font-size:.85rem; font-weight:400;">千米 → 米</span>
+        </div>
+        <div style="background:linear-gradient(135deg,#f7971e,#ffd200); border-radius:16px; padding:1rem 1.5rem; color:#333; font-weight:800; font-size:1.1rem; text-align:center;">
+          ÷1000<br>
+          <span style="font-size:.85rem; font-weight:400;">米 → 千米</span>
+        </div>
+      </div>
+      <div style="background:#f5f5f5; border-radius:14px; padding:1rem; margin:.8rem 0;">
+        <b style="color:#333;">例题：</b>
+        <div style="margin:.4rem 0; font-size:.95rem; color:#444;">
+          3千米 = 3 × 1000 = <b class="highlight">3000</b> 米<br>
+          5000米 = 5000 ÷ 1000 = <b class="highlight">5</b> 千米<br>
+          2千米300米 = <b class="highlight">2300</b> 米
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-prev" onclick="prevStep(2)">← 上一步</button>
+        <button class="btn-next" onclick="nextOrQuiz(2)">开始练习 ✏️</button>
+      </div>
+    </div>
+
+    <!-- quiz -->
+    <div class="quiz-section" id="quiz2">
+      <div class="quiz-title">✏️ 千米换算练习</div>
+      <div id="q2Container"></div>
+      <div class="done-card" id="done2">
+        <div class="done-star">⭐⭐⭐</div>
+        <h3>厉害！千米也难不倒你！</h3>
+        <p>已掌握：千米和米的换算</p>
+        <a href="rewards.html" class="to-reward-btn">🏆 去兑换奖励</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= 课时3：克与千克 ======= -->
+<div class="lesson-panel" id="lp3">
+  <div class="lesson-card">
+    <div class="step-dots" id="dots3"></div>
+
+    <!-- step 1 -->
+    <div class="t-step active" id="l3s0">
+      <h2 class="lesson-title">⚖️ 认识克（g）和千克（kg）</h2>
+      <div class="story-box">
+        <span class="bird">🐦</span>
+        "我们买东西的时候经常看到'克'和'千克'，这是<b>重量的单位</b>。轻的东西用<b>克（g）</b>，重的东西用<b>千克（kg）</b>。"
+      </div>
+      <div class="weight-demo">
+        <div class="weight-item">
+          <div class="w-icon">🍬</div>
+          <div class="w-val">约 5g</div>
+          <div class="w-name">一颗糖果</div>
+        </div>
+        <div class="weight-item">
+          <div class="w-icon">🪙</div>
+          <div class="w-val">约 6g</div>
+          <div class="w-name">一枚硬币</div>
+        </div>
+        <div class="weight-item" style="background:#e8f5e9; border-color:#66bb6a;">
+          <div class="w-icon">📚</div>
+          <div class="w-val">约 1kg</div>
+          <div class="w-name">一本字典</div>
+        </div>
+        <div class="weight-item" style="background:#e8f5e9; border-color:#66bb6a;">
+          <div class="w-icon">🍎</div>
+          <div class="w-val">约 200g</div>
+          <div class="w-name">一个苹果</div>
+        </div>
+      </div>
+      <div class="convert-box" style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9); border-color:#66bb6a;">
+        <div class="convert-formula" style="color:#2e7d32;">1 千克 = 1000 克</div>
+        <div class="convert-example" style="color:#388e3c;">千克也叫"公斤"，超市里常见的单位</div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-next" onclick="nextOrQuiz(3)">下一步 →</button>
+      </div>
+    </div>
+
+    <!-- step 2 -->
+    <div class="t-step" id="l3s1">
+      <h2 class="lesson-title">⚖️ 天平——感受重量的比较</h2>
+      <div class="story-box">
+        <span class="bird">🐦</span>
+        "用天平来比较重量：重的一边会往下沉，轻的一边会往上翘！砝码是标准的重量，帮我们知道物体有多重。"
+      </div>
+      <!-- 交互天平 -->
+      <div class="scale-wrap">
+        <div class="balance-scale">
+          <div style="font-size:.85rem;color:#666;margin-bottom:.3rem;">选择右边的砝码，猜猜苹果多重？</div>
+          <div style="width:4px;height:40px;background:#795548;margin:0 auto;"></div>
+          <div class="scale-bar" id="scaleBar"></div>
+          <div class="scale-pan">
+            <div class="pan" id="panLeft">🍎<br><span id="leftWeight">?g</span></div>
+            <div class="pan" id="panRight" style="font-size:.75rem;">
+              砝码<br><span id="rightWeight">0g</span>
+            </div>
+          </div>
+          <div style="display:flex; gap:.5rem; margin-top:.8rem; flex-wrap:wrap; justify-content:center;">
+            <button onclick="addWeight(100)"  style="background:#4facfe;color:#fff;border:none;border-radius:50px;padding:.4rem .8rem;cursor:pointer;font-weight:700;">+100g</button>
+            <button onclick="addWeight(200)"  style="background:#4facfe;color:#fff;border:none;border-radius:50px;padding:.4rem .8rem;cursor:pointer;font-weight:700;">+200g</button>
+            <button onclick="addWeight(-100)" style="background:#f7971e;color:#fff;border:none;border-radius:50px;padding:.4rem .8rem;cursor:pointer;font-weight:700;">-100g</button>
+            <button onclick="resetScale()"   style="background:#aaa;color:#fff;border:none;border-radius:50px;padding:.4rem .8rem;cursor:pointer;font-weight:700;">重置</button>
+          </div>
+          <div id="scaleMsg" style="margin-top:.5rem;font-size:.9rem;font-weight:700;min-height:1.2em;color:#4facfe;"></div>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-prev" onclick="prevStep(3)">← 上一步</button>
+        <button class="btn-next" onclick="nextOrQuiz(3)">开始练习 ✏️</button>
+      </div>
+    </div>
+
+    <!-- quiz -->
+    <div class="quiz-section" id="quiz3">
+      <div class="quiz-title">✏️ 克和千克的练习</div>
+      <div id="q3Container"></div>
+      <div class="done-card" id="done3">
+        <div class="done-star">⭐⭐⭐</div>
+        <h3>太优秀了！测量都学会啦！</h3>
+        <p>已掌握：克、千克、换算</p>
+        <a href="rewards.html" class="to-reward-btn">🏆 去兑换奖励</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// 星星
+const starEl = document.getElementById('starCount');
+let totalStars = parseInt(localStorage.getItem('mq_stars') || 0);
+starEl.textContent = totalStars;
+function earnStar(n=1) {
+  totalStars += n;
+  localStorage.setItem('mq_stars', totalStars);
+  starEl.textContent = totalStars;
+  const fly = document.createElement('div');
+  fly.className = 'fly-star'; fly.textContent = '⭐';
+  fly.style.cssText = `left:50%;top:60%;`;
+  document.body.appendChild(fly);
+  setTimeout(() => fly.remove(), 1000);
+  window.playStar?.();
+}
+
+// 尺子绘制
+window.addEventListener('load', () => {
+  const ruler = document.getElementById('cmRuler');
+  if (!ruler) return;
+  for (let mm = 0; mm <= 30; mm++) {
+    const d = document.createElement('div');
+    d.style.cssText = 'display:flex;flex-direction:column;align-items:center;width:10px;position:relative;';
+    const tick = document.createElement('div');
+    tick.style.cssText = `width:${mm%10===0?2:mm%5===0?1.5:1}px;height:${mm%10===0?22:mm%5===0?15:9}px;background:#795548;`;
+    d.appendChild(tick);
+    if (mm % 10 === 0) {
+      const label = document.createElement('div');
+      label.textContent = mm / 10;
+      label.style.cssText = 'position:absolute;bottom:-16px;font-size:.6rem;color:#5d4037;';
+      d.appendChild(label);
+    }
+    ruler.appendChild(d);
+  }
+});
+
+// 课时切换
+function switchLesson(n) {
+  document.querySelectorAll('.lesson-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('lp'+n).classList.add('active');
+  document.querySelectorAll('.tab-btn')[n-1].classList.add('active');
+}
+
+// 步骤系统
+const lessonMaxStep = {1:3, 2:2, 3:2};
+const lessonCurStep = {1:0, 2:0, 3:0};
+
+function initDots(lesson) {
+  const container = document.getElementById('dots'+lesson);
+  if (!container || container.childElementCount > 0) return;
+  for (let i = 0; i < lessonMaxStep[lesson]; i++) {
+    const d = document.createElement('div');
+    d.className = 'step-dot' + (i===0?' active':'');
+    container.appendChild(d);
+  }
+}
+[1,2,3].forEach(initDots);
+
+function updateDots(lesson) {
+  const dots = document.querySelectorAll('#dots'+lesson+' .step-dot');
+  dots.forEach((d, i) => {
+    d.className = 'step-dot' + (i < lessonCurStep[lesson] ? ' done' : (i === lessonCurStep[lesson] ? ' active' : ''));
+  });
+}
+
+function goToStep(lesson, n) {
+  document.querySelectorAll(`#lp${lesson} .t-step`).forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(`l${lesson}s${n}`);
+  if (el) el.classList.add('active');
+  lessonCurStep[lesson] = n;
+  updateDots(lesson);
+}
+
+function nextOrQuiz(lesson) {
+  const next = lessonCurStep[lesson] + 1;
+  if (next < lessonMaxStep[lesson]) {
+    goToStep(lesson, next);
+  } else {
+    document.querySelectorAll(`#lp${lesson} .t-step`).forEach(s => s.classList.remove('active'));
+    document.getElementById('quiz'+lesson).classList.add('show');
+    initQuiz(lesson);
+  }
+}
+
+function prevStep(lesson) {
+  if (lessonCurStep[lesson] > 0) goToStep(lesson, lessonCurStep[lesson] - 1);
+}
+
+// 天平互动
+const APPLE_WEIGHT = 300;
+let rightW = 0;
+function addWeight(g) {
+  rightW = Math.max(0, rightW + g);
+  document.getElementById('rightWeight').textContent = rightW + 'g';
+  const bar = document.getElementById('scaleBar');
+  const msg = document.getElementById('scaleMsg');
+  if (rightW < APPLE_WEIGHT) {
+    bar.className = 'scale-bar left-heavy';
+    msg.textContent = '苹果更重，请继续加砝码 🔼';
+    msg.style.color = '#f44336';
+  } else if (rightW > APPLE_WEIGHT) {
+    bar.className = 'scale-bar right-heavy';
+    msg.textContent = '砝码更重，请减少一点 🔽';
+    msg.style.color = '#f44336';
+  } else {
+    bar.className = 'scale-bar balanced';
+    msg.textContent = '✅ 平衡了！苹果重300克！';
+    msg.style.color = '#4caf50';
+  }
+}
+function resetScale() {
+  rightW = 0;
+  document.getElementById('rightWeight').textContent = '0g';
+  document.getElementById('scaleBar').className = 'scale-bar left-heavy';
+  document.getElementById('scaleMsg').textContent = '';
+}
+
+// 题目库
+const QUIZZES = {
+  1: [
+    { q:'一枚硬币厚约（　）', opts:['2mm','2cm','2dm','2m'], a:'2mm', hint:'硬币很薄，只有几毫米哦！' },
+    { q:'数学课本的厚度约为（　）', opts:['8mm','8cm','8dm','8m'], a:'8mm', hint:'课本不算厚，几毫米到一厘米之间。' },
+    { q:'一张课桌的高度约为（　）', opts:['7mm','7cm','7dm','7m'], a:'7dm', hint:'课桌高大约70厘米，换算成分米是多少？' },
+    { q:'2厘米 = （　）毫米', opts:['2','10','20','200'], a:'20', hint:'1厘米=10毫米，2厘米=2×10=?' },
+    { q:'30毫米 = （　）厘米', opts:['3','30','300','0.3'], a:'3', hint:'10毫米=1厘米，30÷10=?' },
+  ],
+  2: [
+    { q:'1千米 = （　）米', opts:['10','100','1000','10000'], a:'1000', hint:'千米的"千"就是1000的意思！' },
+    { q:'3000米 = （　）千米', opts:['3','30','300','3000'], a:'3', hint:'1000米=1千米，3000÷1000=?' },
+    { q:'小明家到学校有2千米，用米表示是（　）米', opts:['200','2000','20000','20'], a:'2000', hint:'2千米=2×1000=?米' },
+    { q:'马拉松全程约42千米，换成米大约是（　）米', opts:['420','4200','42000','420000'], a:'42000', hint:'42千米=42×1000=?米' },
+  ],
+  3: [
+    { q:'一个西瓜约重（　）', opts:['3g','3kg','30g','300g'], a:'3kg', hint:'西瓜很重，要用千克来计量。' },
+    { q:'一个鸡蛋约重（　）', opts:['60g','60kg','6g','6kg'], a:'60g', hint:'鸡蛋比较轻，用克来计量。' },
+    { q:'1千克 = （　）克', opts:['10','100','1000','10000'], a:'1000', hint:'"千"就是1000！' },
+    { q:'5000克 = （　）千克', opts:['5','50','500','5000'], a:'5', hint:'1000克=1千克，5000÷1000=?' },
+    { q:'买了2kg苹果和500g橙子，一共（　）克', opts:['2500','2050','502','25000'], a:'2500', hint:'2kg=2000g，2000+500=?g' },
+  ],
+};
+
+const lessonDone   = {1:false, 2:false, 3:false};
+const lessonQIdx   = {1:0, 2:0, 3:0};
+const lessonStars  = {1:0, 2:0, 3:0};
+const PRAISES = ['真棒！⭐','太厉害了！🌟','答对了！🎉','你真聪明！💪','继续加油！✨'];
+
+function initQuiz(lesson) {
+  if (lessonDone[lesson]) return;
+  renderQ(lesson);
+}
+
+function renderQ(lesson) {
+  const qs = QUIZZES[lesson];
+  const idx = lessonQIdx[lesson];
+  if (idx >= qs.length) { finishQuiz(lesson); return; }
+  const q = qs[idx];
+  const container = document.getElementById('q'+lesson+'Container');
+  container.innerHTML = `
+    <div class="q-block">
+      <div class="q-text">第${idx+1}题：${q.q}</div>
+      <div class="opts">${q.opts.map(o=>`<button class="opt-btn" onclick="answer(this,${lesson},'${o}'==='${q.a}')">${o}</button>`).join('')}</div>
+      <div class="feedback" id="fb${lesson}"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 提示</button>
+      <div class="hint-box">${q.hint}</div>
+    </div>`;
+}
+
+function answer(btn, lesson, isCorrect) {
+  const fb = document.getElementById('fb'+lesson);
+  btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    fb.className = 'feedback ok';
+    fb.textContent = PRAISES[Math.floor(Math.random()*PRAISES.length)];
+    earnStar();
+    window.playCorrect?.();
+    lessonStars[lesson]++;
+    lessonQIdx[lesson]++;
+    setTimeout(() => renderQ(lesson), 1300);
+  } else {
+    btn.classList.add('wrong');
+    fb.className = 'feedback err';
+    window.playWrong?.();
+    fb.textContent = '再想想哦！答案不对 🤔';
+    const hint = btn.closest('.q-block').querySelector('.hint-box');
+    if (hint) hint.classList.add('show');
+    setTimeout(() => {
+      btn.classList.remove('wrong');
+      btn.disabled = false;
+      btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.disabled = false);
+      fb.textContent = '';
+    }, 1200);
+  }
+}
+
+function showHint(btn) {
+  const box = btn.nextElementSibling;
+  box.classList.toggle('show');
+}
+
+function finishQuiz(lesson) {
+  lessonDone[lesson] = true;
+  const saved = parseInt(localStorage.getItem('mq_ch3')||0);
+  if (lesson > saved) localStorage.setItem('mq_ch3', lesson);
+  document.getElementById('done'+lesson).classList.add('show');
+  window.playComplete?.();
+}
+</script>
+<script src="sound.js"></script>
+</body>
+</html>

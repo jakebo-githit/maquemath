@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏆 奖励商店 - 小麻雀数学</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'PingFang SC','Microsoft YaHei','Hiragino Sans GB',sans-serif;
+  background: linear-gradient(160deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);
+  min-height:100vh; overflow-x:hidden;
+}
+
+/* ---- 头部 ---- */
+.page-header {
+  background:rgba(255,255,255,.08); backdrop-filter:blur(12px);
+  padding:.9rem 1.4rem; display:flex; align-items:center; gap:.8rem;
+  position:sticky; top:0; z-index:200;
+  border-bottom:1px solid rgba(255,255,255,.12);
+}
+.back-btn {
+  background:rgba(255,255,255,.15); border:1.5px solid rgba(255,255,255,.3);
+  border-radius:50px; padding:.4rem 1rem; font-size:.9rem;
+  cursor:pointer; text-decoration:none; color:#fff; font-weight:700;
+  transition:all .2s; white-space:nowrap;
+}
+.back-btn:hover { background:rgba(255,255,255,.3); }
+.header-title { color:#fff; font-size:1.3rem; font-weight:800; text-shadow:0 0 12px rgba(255,215,0,.5); }
+.header-stars {
+  margin-left:auto;
+  background:linear-gradient(135deg,#f7971e,#ffd200);
+  border-radius:50px; padding:.35rem 1rem;
+  color:#333; font-weight:800; font-size:1.05rem; white-space:nowrap;
+  box-shadow:0 0 12px rgba(255,210,0,.4);
+}
+
+/* ---- 宝箱区 ---- */
+.chest-area {
+  text-align:center; padding:2rem 1rem 1rem;
+}
+.chest-icon {
+  font-size:90px; display:inline-block;
+  animation:chestFloat 3s ease-in-out infinite;
+  filter:drop-shadow(0 6px 20px rgba(255,210,0,.5));
+  cursor:pointer; transition:transform .1s;
+}
+.chest-icon:active { transform:scale(.92); }
+@keyframes chestFloat {
+  0%,100% { transform:translateY(0) rotate(-3deg); }
+  50%      { transform:translateY(-12px) rotate(3deg); }
+}
+.chest-area h2 {
+  color:#fff; font-size:1.6rem; font-weight:800; margin-top:.6rem;
+  text-shadow:0 0 20px rgba(255,215,0,.6);
+}
+.stars-big {
+  font-size:2.8rem; font-weight:900;
+  background:linear-gradient(135deg,#ffd200,#f7971e);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  display:inline-block;
+}
+.chest-area p { color:rgba(255,255,255,.6); margin-top:.3rem; font-size:.95rem; }
+
+/* ---- 奖品网格 ---- */
+.prizes-section { padding:0 1rem 3rem; max-width:800px; margin:0 auto; }
+.prizes-title {
+  color:rgba(255,255,255,.7); font-size:.9rem; font-weight:700;
+  text-transform:uppercase; letter-spacing:2px; margin:1rem 0 .8rem;
+  display:flex; align-items:center; gap:.5rem;
+}
+.prizes-title::after {
+  content:''; flex:1; height:1px; background:rgba(255,255,255,.15);
+}
+
+.prize-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:.9rem; }
+@media(max-width:450px) { .prize-grid { grid-template-columns:1fr; } }
+
+.prize-card {
+  background:rgba(255,255,255,.07); border:1.5px solid rgba(255,255,255,.12);
+  border-radius:20px; padding:1.3rem 1.1rem; position:relative;
+  transition:transform .25s, box-shadow .25s;
+  overflow:hidden;
+}
+.prize-card:hover { transform:translateY(-4px); box-shadow:0 8px 24px rgba(0,0,0,.3); }
+.prize-card.unlocked { border-color:rgba(255,215,0,.4); background:rgba(255,215,0,.06); }
+.prize-card.locked { opacity:.75; }
+
+.prize-emoji { font-size:2.8rem; display:block; margin-bottom:.5rem; }
+.prize-name { color:#fff; font-size:1.05rem; font-weight:800; }
+.prize-desc { color:rgba(255,255,255,.55); font-size:.82rem; margin:.3rem 0 .8rem; line-height:1.45; }
+.prize-cost {
+  display:inline-flex; align-items:center; gap:.3rem;
+  background:rgba(255,210,0,.15); border:1px solid rgba(255,210,0,.3);
+  border-radius:50px; padding:.25rem .75rem;
+  color:#ffd200; font-size:.88rem; font-weight:700; margin-bottom:.8rem;
+}
+
+.unlock-btn, .use-btn {
+  width:100%; border:none; border-radius:12px;
+  padding:.6rem; font-size:.95rem; font-weight:800;
+  cursor:pointer; transition:all .2s; font-family:inherit;
+}
+.unlock-btn {
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  color:#fff; box-shadow:0 3px 10px rgba(102,126,234,.4);
+}
+.unlock-btn:hover { transform:scale(1.03); }
+.unlock-btn:disabled { background:#333; color:#666; cursor:not-allowed; transform:none; box-shadow:none; }
+.use-btn {
+  background:linear-gradient(135deg,#f7971e,#ffd200);
+  color:#333;
+}
+.use-btn:hover { transform:scale(1.03); }
+
+.unlocked-badge {
+  position:absolute; top:.7rem; right:.7rem;
+  background:linear-gradient(135deg,#f7971e,#ffd200);
+  border-radius:50px; padding:.2rem .6rem;
+  font-size:.72rem; font-weight:800; color:#333;
+}
+
+/* ---- 全屏特效层 ---- */
+.fx-overlay {
+  position:fixed; inset:0; z-index:500;
+  display:none; flex-direction:column;
+  align-items:center; justify-content:center;
+  background:rgba(0,0,0,.7); backdrop-filter:blur(4px);
+}
+.fx-overlay.show { display:flex; }
+.fx-close {
+  position:absolute; top:1.2rem; right:1.4rem;
+  background:rgba(255,255,255,.2); border:none; border-radius:50px;
+  padding:.5rem 1.2rem; color:#fff; font-size:1rem; font-weight:700;
+  cursor:pointer; font-family:inherit;
+}
+.fx-title { color:#fff; font-size:1.6rem; font-weight:800; margin-bottom:.5rem; text-align:center; }
+.fx-subtitle { color:rgba(255,255,255,.7); font-size:1rem; }
+
+/* 星星兑换提示 */
+.toast {
+  position:fixed; bottom:2rem; left:50%; transform:translateX(-50%);
+  background:#333; color:#fff; border-radius:50px;
+  padding:.6rem 1.4rem; font-size:.95rem; font-weight:700;
+  opacity:0; transition:opacity .3s; z-index:600; white-space:nowrap;
+}
+.toast.show { opacity:1; }
+
+/* ---- 打气球小游戏 ---- */
+#gameModal {
+  position:fixed; inset:0; z-index:500;
+  background:linear-gradient(160deg,#0f2027,#203a43,#2c5364);
+  display:none; flex-direction:column;
+  align-items:center; padding-top:1rem;
+}
+#gameModal.show { display:flex; }
+.game-hud {
+  display:flex; gap:1.5rem; align-items:center;
+  color:#fff; font-size:1rem; font-weight:700;
+  margin-bottom:.5rem; padding:.5rem 1rem;
+  background:rgba(255,255,255,.1); border-radius:50px;
+}
+.game-question {
+  color:#ffd200; font-size:1.6rem; font-weight:900;
+  text-align:center; margin-bottom:.5rem;
+  text-shadow:0 0 10px rgba(255,210,0,.6);
+}
+#gameCanvas { border-radius:16px; max-width:100%; touch-action:none; }
+.game-close {
+  position:absolute; top:1rem; right:1rem;
+  background:rgba(255,255,255,.2); border:none; border-radius:50px;
+  padding:.4rem .9rem; color:#fff; font-size:.9rem;
+  cursor:pointer; font-family:inherit; font-weight:700;
+}
+.game-over-screen {
+  display:none; position:absolute; inset:0;
+  background:rgba(0,0,0,.85); flex-direction:column;
+  align-items:center; justify-content:center;
+  color:#fff; text-align:center;
+}
+.game-over-screen.show { display:flex; }
+.go-title { font-size:2.5rem; font-weight:900; margin-bottom:.5rem; }
+.go-score { font-size:1.4rem; font-weight:700; color:#ffd200; margin-bottom:1rem; }
+.go-btn {
+  background:linear-gradient(135deg,#f7971e,#ffd200); border:none;
+  border-radius:50px; padding:.7rem 2rem; font-size:1.1rem;
+  font-weight:800; cursor:pointer; font-family:inherit; margin:.4rem;
+}
+
+/* 彩花 */
+.confetti-piece {
+  position:fixed; pointer-events:none; z-index:700;
+  animation:cfFall linear forwards;
+}
+@keyframes cfFall {
+  0%   { transform:translateY(-20px) rotate(0deg); opacity:1; }
+  100% { transform:translateY(100vh) rotate(720deg); opacity:0; }
+}
+/* 蝴蝶 */
+.butterfly {
+  position:fixed; pointer-events:none; z-index:501;
+  animation:bfFly linear forwards;
+  font-size:2rem;
+}
+@keyframes bfFly {
+  0%   { transform:translateY(100vh) rotate(0deg); opacity:0; }
+  10%  { opacity:1; }
+  90%  { opacity:1; }
+  100% { transform:translateY(-10vh) rotate(360deg); opacity:0; }
+}
+/* 彩虹 */
+@keyframes rainbowSlide {
+  0%   { transform:translateX(-100%) skewX(-10deg); opacity:0; }
+  20%  { opacity:1; }
+  80%  { opacity:1; }
+  100% { transform:translateX(100%) skewX(-10deg); opacity:0; }
+}
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <a href="index.html" class="back-btn">← 返回</a>
+  <span class="header-title">🏆 奖励商店</span>
+  <span class="header-stars">⭐ <span id="hdrStars">0</span> 颗星</span>
+</header>
+
+<div class="chest-area">
+  <div class="chest-icon" onclick="shakeChest(this)">🎁</div>
+  <h2>你已经赚了</h2>
+  <div class="stars-big" id="starsBig">0</div>
+  <span style="color:#ffd200;font-size:1.5rem;font-weight:900"> 颗 ⭐</span>
+  <p>做完每道题都可以得星星，用星星来兑换奖励吧！</p>
+</div>
+
+<div class="prizes-section">
+  <div class="prizes-title">🎁 奖品列表</div>
+  <div class="prize-grid" id="prizeGrid"></div>
+</div>
+
+<!-- 全屏特效层 -->
+<div class="fx-overlay" id="fxOverlay">
+  <button class="fx-close" onclick="closeFx()">✕ 关闭</button>
+  <div class="fx-title" id="fxTitle"></div>
+  <div class="fx-subtitle" id="fxSub"></div>
+  <canvas id="fxCanvas" width="400" height="300" style="display:none;border-radius:16px"></canvas>
+</div>
+
+<!-- 打气球游戏 -->
+<div id="gameModal">
+  <button class="game-close" onclick="closeGame()">✕ 退出游戏</button>
+  <div class="game-hud">
+    <span>⏱ <span id="gTimer">60</span>s</span>
+    <span>💯 得分 <span id="gScore">0</span></span>
+    <span>❤️ <span id="gLives">3</span></span>
+  </div>
+  <div class="game-question" id="gQuestion">准备好了吗？</div>
+  <canvas id="gameCanvas" width="360" height="420"></canvas>
+  <div class="game-over-screen" id="gameOver">
+    <div class="go-title" id="goTitle">游戏结束！</div>
+    <div class="go-score" id="goScore"></div>
+    <button class="go-btn" onclick="startGame()">再玩一次 🎮</button>
+    <button class="go-btn" style="background:#444;color:#fff" onclick="closeGame()">离开</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========================
+//  数据
+// ========================
+let stars   = parseInt(localStorage.getItem('mq_stars') || '0');
+let unlocked = JSON.parse(localStorage.getItem('mq_unlocked') || '[]');
+
+document.getElementById('hdrStars').textContent  = stars;
+document.getElementById('starsBig').textContent  = stars;
+
+const PRIZES = [
+  { id:'fireworks', name:'烟花大派对', icon:'🎆', cost:10,
+    desc:'点燃超炫的烟花庆典！' },
+  { id:'rainbow',   name:'彩虹魔法',   icon:'🌈', cost:20,
+    desc:'召唤神奇的七色彩虹！' },
+  { id:'butterfly', name:'蝴蝶飞舞',   icon:'🦋', cost:35,
+    desc:'满屏蝴蝶翩翩飞来！' },
+  { id:'game',      name:'打气球游戏', icon:'🎮', cost:50,
+    desc:'超好玩的数学打气球！答对题就能打爆气球！' },
+  { id:'medal',     name:'学习达人勋章', icon:'🏅', cost:80,
+    desc:'专属学习达人徽章，好厉害！' },
+  { id:'crown',     name:'数学小王冠',   icon:'👑', cost:200,
+    desc:'最高荣誉！你是数学小王者！' },
+];
+
+// ========================
+//  渲染奖品
+// ========================
+function renderPrizes() {
+  const grid = document.getElementById('prizeGrid');
+  grid.innerHTML = '';
+  PRIZES.forEach(p => {
+    const isUnlocked = unlocked.includes(p.id);
+    const canAfford  = stars >= p.cost;
+    const card = document.createElement('div');
+    card.className = 'prize-card' + (isUnlocked ? ' unlocked' : ' locked');
+    card.innerHTML = `
+      ${isUnlocked ? '<div class="unlocked-badge">✅ 已解锁</div>' : ''}
+      <span class="prize-emoji">${p.icon}</span>
+      <div class="prize-name">${p.name}</div>
+      <div class="prize-desc">${p.desc}</div>
+      <div class="prize-cost">⭐ ${p.cost} 颗星</div><br>
+      ${isUnlocked
+        ? `<button class="use-btn" onclick="usePrize('${p.id}')">▶ 使用！</button>`
+        : `<button class="unlock-btn" ${canAfford?'':'disabled'} onclick="unlockPrize('${p.id}')">
+             ${canAfford ? '🔓 解锁' : `还差 ${p.cost-stars} 颗星`}
+           </button>`}
+    `;
+    grid.appendChild(card);
+  });
+}
+renderPrizes();
+
+// ========================
+//  解锁奖品
+// ========================
+function unlockPrize(id) {
+  const p = PRIZES.find(x => x.id === id);
+  if (!p || stars < p.cost) return;
+  stars -= p.cost;
+  unlocked.push(id);
+  localStorage.setItem('mq_stars', stars);
+  localStorage.setItem('mq_unlocked', JSON.stringify(unlocked));
+  document.getElementById('hdrStars').textContent = stars;
+  document.getElementById('starsBig').textContent = stars;
+  renderPrizes();
+  launchConfetti();
+  showToast(`🎉 恭喜解锁【${p.name}】！`);
+  setTimeout(() => usePrize(id), 600);
+}
+
+// ========================
+//  使用奖品
+// ========================
+function usePrize(id) {
+  switch(id) {
+    case 'fireworks': showFireworks(); break;
+    case 'rainbow':   showRainbow();   break;
+    case 'butterfly': showButterfly(); break;
+    case 'game':      openGame();      break;
+    case 'medal':     showMedal();     break;
+    case 'crown':     showCrown();     break;
+  }
+}
+
+// -- 烟花 --
+function showFireworks() {
+  const ov = document.getElementById('fxOverlay');
+  const cv = document.getElementById('fxCanvas');
+  const title = document.getElementById('fxTitle');
+  const sub   = document.getElementById('fxSub');
+  title.textContent = '🎆 烟花大派对！';
+  sub.textContent   = '你太棒了！';
+  cv.style.display  = 'block';
+  cv.width  = Math.min(window.innerWidth - 40, 500);
+  cv.height = 320;
+  ov.classList.add('show');
+
+  const ctx = cv.getContext('2d');
+  const particles = [];
+  let running = true;
+
+  function spawnFirework() {
+    const x = 30 + Math.random() * (cv.width - 60);
+    const y = 30 + Math.random() * 180;
+    const colors = ['#ff4444','#ff8800','#ffff00','#44ff44','#4488ff','#ff44ff','#00ffff'];
+    const color  = colors[Math.floor(Math.random()*colors.length)];
+    for (let i = 0; i < 28; i++) {
+      const angle = (i / 28) * Math.PI * 2;
+      const speed = 2 + Math.random() * 3;
+      particles.push({ x, y,
+        vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed,
+        life:1, color, size:3+Math.random()*3 });
+    }
+  }
+  let fw=0;
+  function loop() {
+    if (!running) return;
+    ctx.fillStyle='rgba(0,0,0,.15)';
+    ctx.fillRect(0,0,cv.width,cv.height);
+    fw++;
+    if (fw%30===0) spawnFirework();
+    particles.forEach((p,i) => {
+      p.x += p.vx; p.y += p.vy; p.vy += .06; p.life -= .015;
+      ctx.globalAlpha = p.life;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.size*p.life,0,Math.PI*2);
+      ctx.fillStyle = p.color; ctx.fill();
+    });
+    for(let i=particles.length-1;i>=0;i--) if(particles[i].life<=0) particles.splice(i,1);
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(loop);
+  }
+  for(let i=0;i<3;i++) spawnFirework();
+  loop();
+  ov._stop = () => { running=false; cv.style.display='none'; };
+}
+
+// -- 彩虹 --
+function showRainbow() {
+  const ov = document.getElementById('fxOverlay');
+  const cv = document.getElementById('fxCanvas');
+  document.getElementById('fxTitle').textContent = '🌈 彩虹魔法！';
+  document.getElementById('fxSub').textContent   = '看，彩虹来了！';
+  cv.style.display = 'none';
+  ov.classList.add('show');
+
+  const colors = ['#ff0000','#ff7700','#ffff00','#00cc00','#0077ff','#8800ff'];
+  const bows = [];
+  colors.forEach((c,i) => {
+    const el = document.createElement('div');
+    el.style.cssText = `
+      position:fixed; left:-60%; top:${10+i*8}%;
+      width:120%; height:${60-i*6}px;
+      background:${c}; opacity:.6;
+      animation:rainbowSlide 2.5s ${i*.15}s ease forwards;
+      z-index:502; border-radius:0 0 50% 50%/0 0 30px 30px;
+    `;
+    document.body.appendChild(el);
+    bows.push(el);
+  });
+  setTimeout(() => bows.forEach(b => b.remove()), 4000);
+  ov._stop = () => {};
+}
+
+// -- 蝴蝶 --
+function showButterfly() {
+  const ov = document.getElementById('fxOverlay');
+  document.getElementById('fxTitle').textContent = '🦋 蝴蝶飞舞！';
+  document.getElementById('fxSub').textContent   = '好漂亮！';
+  document.getElementById('fxCanvas').style.display = 'none';
+  ov.classList.add('show');
+
+  for(let i=0;i<20;i++) {
+    setTimeout(() => {
+      const el = document.createElement('span');
+      el.className = 'butterfly';
+      el.textContent = ['🦋','🌸','🌺','✨'][Math.floor(Math.random()*4)];
+      el.style.cssText = `
+        left:${Math.random()*90}vw;
+        animation-duration:${3+Math.random()*3}s;
+        animation-delay:0s;
+        font-size:${1.5+Math.random()*1.5}rem;
+      `;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 6500);
+    }, i * 150);
+  }
+  ov._stop = () => {};
+}
+
+// -- 勋章 --
+function showMedal() {
+  const ov = document.getElementById('fxOverlay');
+  document.getElementById('fxTitle').textContent = '🏅 学习达人！';
+  document.getElementById('fxSub').textContent   = '你是最厉害的数学达人！';
+  document.getElementById('fxCanvas').style.display = 'none';
+
+  const badge = document.createElement('div');
+  badge.style.cssText = `
+    font-size:8rem; text-align:center; margin:1rem;
+    animation:medalPop .6s ease-out;
+  `;
+  badge.textContent = '🏅';
+  ov.querySelector('.fx-subtitle').after(badge);
+  ov.classList.add('show');
+  ov._stop = () => badge.remove();
+  launchConfetti();
+}
+
+// -- 王冠 --
+function showCrown() {
+  const ov = document.getElementById('fxOverlay');
+  document.getElementById('fxTitle').textContent = '👑 数学小王冠！';
+  document.getElementById('fxSub').textContent   = '最高荣誉！你是数学王者！🎉';
+  document.getElementById('fxCanvas').style.display = 'none';
+
+  const crown = document.createElement('div');
+  crown.style.cssText = `
+    font-size:9rem; text-align:center; margin:1rem;
+    animation:medalPop .6s ease-out;
+    filter:drop-shadow(0 0 30px gold);
+  `;
+  crown.textContent = '👑';
+  ov.querySelector('.fx-subtitle').after(crown);
+  ov.classList.add('show');
+  ov._stop = () => crown.remove();
+  for(let i=0;i<3;i++) setTimeout(launchConfetti, i*400);
+}
+
+function closeFx() {
+  const ov = document.getElementById('fxOverlay');
+  if (ov._stop) ov._stop();
+  ov.classList.remove('show');
+}
+
+// ========================
+//  打气球游戏
+// ========================
+const QUESTIONS = [
+  {q:'3 + 4 = ?', a:7,  opts:[7,5,8,6,9]},
+  {q:'12 - 5 = ?', a:7, opts:[7,6,8,17,3]},
+  {q:'5 × 3 = ?', a:15, opts:[15,10,20,8,12]},
+  {q:'24 + 13 = ?', a:37, opts:[37,27,47,36,38]},
+  {q:'50 - 18 = ?', a:32, opts:[32,28,42,22,38]},
+  {q:'6 × 4 = ?', a:24, opts:[24,20,28,18,30]},
+  {q:'45 + 36 = ?', a:81, opts:[81,71,91,80,82]},
+  {q:'100 - 37 = ?', a:63, opts:[63,53,73,62,64]},
+  {q:'7 × 5 = ?', a:35, opts:[35,25,40,30,45]},
+  {q:'68 - 29 = ?', a:39, opts:[39,29,49,38,40]},
+];
+
+let gScore=0, gLives=3, gTimer=60, gCurrentQ=null, gBalloons=[], gTimerInterval, gAnimId, gQIdx=0;
+
+function openGame() {
+  document.getElementById('gameModal').classList.add('show');
+  document.getElementById('gameOver').classList.remove('show');
+  startGame();
+}
+function closeGame() {
+  document.getElementById('gameModal').classList.remove('show');
+  clearInterval(gTimerInterval); cancelAnimationFrame(gAnimId);
+}
+
+function startGame() {
+  gScore=0; gLives=3; gTimer=60; gBalloons=[]; gQIdx=0;
+  document.getElementById('gScore').textContent = 0;
+  document.getElementById('gLives').textContent = '❤️❤️❤️';
+  document.getElementById('gTimer').textContent = 60;
+  document.getElementById('gameOver').classList.remove('show');
+  clearInterval(gTimerInterval);
+  gTimerInterval = setInterval(() => {
+    gTimer--;
+    document.getElementById('gTimer').textContent = gTimer;
+    if (gTimer <= 0) endGame();
+  }, 1000);
+  nextQuestion();
+  gameLoop();
+}
+
+function nextQuestion() {
+  gCurrentQ = QUESTIONS[gQIdx % QUESTIONS.length];
+  gQIdx++;
+  document.getElementById('gQuestion').textContent = gCurrentQ.q;
+  gBalloons = [];
+  const cv = document.getElementById('gameCanvas');
+  const shuffled = [...gCurrentQ.opts].sort(() => Math.random()-.5).slice(0,5);
+  if (!shuffled.includes(gCurrentQ.a)) { shuffled[0] = gCurrentQ.a; shuffled.sort(() => Math.random()-.5); }
+  const colors = ['#ff6b6b','#4ecdc4','#45b7d1','#96ceb4','#dda0dd'];
+  shuffled.forEach((v, i) => {
+    gBalloons.push({
+      x: 40 + i * (cv.width - 80) / 4,
+      y: cv.height + 30 + i * 25,
+      vy: -(0.5 + Math.random() * 0.5),
+      value: v, color: colors[i],
+      radius: 32, popped: false, popAnim: 0,
+    });
+  });
+}
+
+function gameLoop() {
+  const cv = document.getElementById('gameCanvas');
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0,0,cv.width,cv.height);
+
+  // sky bg
+  const grad = ctx.createLinearGradient(0,0,0,cv.height);
+  grad.addColorStop(0,'#0f2027'); grad.addColorStop(1,'#2c5364');
+  ctx.fillStyle = grad; ctx.fillRect(0,0,cv.width,cv.height);
+
+  let allPopped = gBalloons.every(b => b.popped);
+  if (allPopped && gBalloons.length > 0) nextQuestion();
+
+  gBalloons.forEach(b => {
+    if (!b.popped) {
+      b.y += b.vy;
+      b.x += Math.sin(b.y * 0.03) * 0.5;
+      if (b.y < -50) { b.y = cv.height + 30; }
+    } else {
+      b.popAnim += 3;
+    }
+
+    if (!b.popped) {
+      // balloon body
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.radius, 0, Math.PI*2);
+      ctx.fillStyle = b.color; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 2; ctx.stroke();
+      // shine
+      ctx.beginPath();
+      ctx.arc(b.x - b.radius*.3, b.y - b.radius*.3, b.radius*.2, 0, Math.PI*2);
+      ctx.fillStyle='rgba(255,255,255,.4)'; ctx.fill();
+      // string
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y+b.radius);
+      ctx.lineTo(b.x, b.y+b.radius+25);
+      ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=1.5; ctx.stroke();
+      // number
+      ctx.fillStyle='#fff'; ctx.font='bold 18px sans-serif';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(b.value, b.x, b.y);
+    } else if (b.popAnim < 30) {
+      // pop burst
+      const n = 8;
+      for(let i=0;i<n;i++) {
+        const a = (i/n)*Math.PI*2;
+        const r = b.popAnim * 1.5;
+        ctx.beginPath();
+        ctx.arc(b.x+Math.cos(a)*r, b.y+Math.sin(a)*r, 4*(1-b.popAnim/30), 0, Math.PI*2);
+        ctx.fillStyle = b.color; ctx.fill();
+      }
+    }
+  });
+
+  gAnimId = requestAnimationFrame(gameLoop);
+}
+
+function handleGameClick(e) {
+  const cv = document.getElementById('gameCanvas');
+  const rect = cv.getBoundingClientRect();
+  const scaleX = cv.width  / rect.width;
+  const scaleY = cv.height / rect.height;
+  const px = (e.clientX - rect.left) * scaleX;
+  const py = (e.clientY - rect.top)  * scaleY;
+  gBalloons.forEach(b => {
+    if (!b.popped && Math.hypot(px-b.x, py-b.y) < b.radius) {
+      b.popped = true;
+      if (b.value === gCurrentQ.a) {
+        gScore++;
+        document.getElementById('gScore').textContent = gScore;
+      } else {
+        gLives--;
+        const livesEl = document.getElementById('gLives');
+        livesEl.textContent = '❤️'.repeat(Math.max(0,gLives));
+        if (gLives <= 0) endGame();
+      }
+    }
+  });
+}
+document.getElementById('gameCanvas').addEventListener('click', handleGameClick);
+document.getElementById('gameCanvas').addEventListener('touchstart', e => {
+  e.preventDefault();
+  handleGameClick(e.touches[0]);
+}, {passive:false});
+
+function endGame() {
+  clearInterval(gTimerInterval); cancelAnimationFrame(gAnimId);
+  const earnedStars = gScore * 2;
+  stars += earnedStars;
+  localStorage.setItem('mq_stars', stars);
+  document.getElementById('hdrStars').textContent = stars;
+  document.getElementById('starsBig').textContent = stars;
+  renderPrizes();
+  document.getElementById('goTitle').textContent = gScore >= 8 ? '🏆 太厉害了！' : gScore >= 5 ? '😄 干得不错！' : '💪 再接再厉！';
+  document.getElementById('goScore').textContent = `答对 ${gScore} 题，获得 ${earnedStars} ⭐`;
+  document.getElementById('gameOver').classList.add('show');
+  if (earnedStars > 0) launchConfetti();
+}
+
+// ========================
+//  工具函数
+// ========================
+function shakeChest(el) {
+  el.style.animation = 'none';
+  el.style.transform = 'rotate(20deg) scale(1.1)';
+  setTimeout(() => { el.style.transform=''; el.style.animation=''; }, 200);
+  launchConfetti();
+}
+
+function launchConfetti() {
+  const pool = ['🎉','🎊','⭐','🌟','🎈','🎀'];
+  for(let i=0;i<18;i++) {
+    const el = document.createElement('span');
+    el.className='confetti-piece';
+    el.textContent=pool[Math.floor(Math.random()*pool.length)];
+    el.style.cssText=`left:${Math.random()*100}vw;top:-20px;font-size:${1+Math.random()*1.2}rem;animation-duration:${1.5+Math.random()*1.5}s;animation-delay:${Math.random()*.4}s;`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),3000);
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// CSS 补充
+const st = document.createElement('style');
+st.textContent = `
+  @keyframes medalPop {
+    0%   { transform:scale(0) rotate(-15deg); }
+    60%  { transform:scale(1.2) rotate(5deg); }
+    100% { transform:scale(1) rotate(0); }
+  }
+`;
+document.head.appendChild(st);
+</script>
+</body>
+</html>

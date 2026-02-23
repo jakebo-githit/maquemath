@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🕐 时、分、秒 - 小麻雀数学</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'PingFang SC','Microsoft YaHei','Hiragino Sans GB',sans-serif;
+  background:linear-gradient(160deg,#f7971e 0%,#ffd200 100%);
+  min-height:100vh;
+}
+/* ---- 通用 ---- */
+.page-header {
+  background:rgba(255,255,255,.18); backdrop-filter:blur(10px);
+  padding:.85rem 1.4rem; display:flex; align-items:center; gap:.8rem;
+  position:sticky; top:0; z-index:100;
+  border-bottom:1px solid rgba(255,255,255,.3);
+}
+.back-btn {
+  background:white; border:none; border-radius:50px;
+  padding:.38rem 1rem; font-size:.88rem; cursor:pointer;
+  text-decoration:none; color:#333; font-weight:700;
+  transition:transform .2s; white-space:nowrap;
+}
+.back-btn:hover { transform:scale(1.05); }
+.header-title { color:white; font-size:1.2rem; font-weight:800; text-shadow:1px 2px 4px rgba(0,0,0,.2); }
+.header-stars { margin-left:auto; color:white; font-weight:800; font-size:1.05rem; white-space:nowrap; }
+
+.lesson-nav {
+  display:flex; gap:.5rem; padding:.9rem 1.1rem;
+  justify-content:center; flex-wrap:wrap;
+}
+.lesson-btn {
+  background:rgba(255,255,255,.3); border:2px solid rgba(255,255,255,.5);
+  border-radius:50px; padding:.45rem 1rem;
+  color:white; font-size:.88rem; font-weight:700;
+  cursor:pointer; transition:all .2s; font-family:inherit;
+}
+.lesson-btn:hover,.lesson-btn.active {
+  background:white; color:#f7971e;
+  box-shadow:0 4px 12px rgba(0,0,0,.15);
+}
+
+.lesson-area { max-width:740px; margin:0 auto; padding:0 1rem 5rem; }
+
+.lesson-card {
+  background:white; border-radius:24px; padding:1.8rem;
+  margin-top:1rem; box-shadow:0 6px 25px rgba(0,0,0,.13);
+  display:none;
+}
+.lesson-card.active { display:block; animation:slideIn .35s ease-out; }
+@keyframes slideIn { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+/* ---- 分步教学 ---- */
+.t-step { display:none; animation:slideIn .3s ease-out; }
+.t-step.active { display:block; }
+
+.step-nav {
+  display:flex; align-items:center; gap:.7rem;
+  margin-top:1.4rem; justify-content:space-between;
+}
+.step-dots { display:flex; gap:5px; }
+.sdot {
+  width:10px; height:10px; border-radius:50%;
+  background:#e0e0e0; transition:all .25s;
+}
+.sdot.done { background:#f7971e; }
+.sdot.current { background:#f7971e; transform:scale(1.35); box-shadow:0 0 6px rgba(247,151,30,.5); }
+
+.sn-btn {
+  background:linear-gradient(135deg,#f7971e,#ffd200);
+  border:none; border-radius:50px; padding:.55rem 1.3rem;
+  font-size:.95rem; font-weight:800; color:white; cursor:pointer;
+  box-shadow:0 3px 10px rgba(247,151,30,.4); transition:transform .2s;
+  font-family:inherit;
+}
+.sn-btn:hover { transform:scale(1.04); }
+.sn-btn.prev-btn {
+  background:rgba(0,0,0,.07); color:#666; box-shadow:none;
+}
+.sn-btn.prev-btn:hover { background:rgba(0,0,0,.12); }
+.sn-btn:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+
+/* ---- 内容块 ---- */
+.story-box {
+  background:linear-gradient(135deg,#fff8e8,#fff3d4);
+  border:2px solid #ffd200; border-radius:18px;
+  padding:1.3rem 1.4rem; margin:1rem 0;
+  position:relative; overflow:hidden;
+}
+.story-box::before {
+  content:'✨'; position:absolute; top:.6rem; right:.8rem; font-size:1.5rem;
+}
+.story-bird {
+  font-size:3.5rem; display:inline-block;
+  animation:birdBounce 1.8s ease-in-out infinite; margin-bottom:.5rem;
+}
+@keyframes birdBounce { 0%,100%{transform:rotate(-8deg) scale(1)} 50%{transform:rotate(8deg) scale(1.08)} }
+.story-text { font-size:1.05rem; line-height:1.75; color:#555; }
+
+.info-block {
+  background:#FFF8E8; border-left:5px solid #FFD200;
+  border-radius:12px; padding:1rem 1.2rem; margin:1rem 0;
+  font-size:1.05rem; line-height:1.75; color:#444;
+}
+
+.big-formula {
+  text-align:center; font-size:1.6rem; font-weight:900;
+  color:#f7971e; margin:1.2rem 0;
+  animation:pulseFormula 2.5s ease-in-out infinite;
+}
+@keyframes pulseFormula { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+
+/* ---- 心跳动画 ---- */
+.heartbeat-wrap { text-align:center; margin:1.2rem 0; }
+.heart-icon {
+  font-size:4rem; display:inline-block;
+  animation:heartbeat 1s ease-in-out infinite;
+}
+@keyframes heartbeat {
+  0%,100% { transform:scale(1); }
+  14%      { transform:scale(1.25); }
+  28%      { transform:scale(1); }
+  42%      { transform:scale(1.15); }
+  70%      { transform:scale(1); }
+}
+.heart-counter {
+  font-size:2.5rem; font-weight:900; color:#f7971e;
+  margin-top:.4rem; min-height:2.8rem;
+  animation:countPop .15s ease-out;
+}
+@keyframes countPop { from{transform:scale(1.5);color:#ff4444} to{transform:scale(1)} }
+
+/* ---- 60点 ---- */
+.dot-grid { display:flex; flex-wrap:wrap; gap:4px; justify-content:center; max-width:380px; margin:.6rem auto; }
+.tdot { width:13px; height:13px; border-radius:50%; background:#ececec; transition:background .08s,transform .08s; }
+.tdot.lit { background:#f7971e; transform:scale(1.2); }
+
+/* ---- 单位方块 ---- */
+.units-row { display:flex; justify-content:center; align-items:center; gap:.8rem; flex-wrap:wrap; margin:1.2rem 0; }
+.unit-box { border-radius:16px; padding:.85rem 1.2rem; text-align:center; color:white; box-shadow:0 4px 12px rgba(0,0,0,.15); }
+.unit-box .val { font-size:2rem; font-weight:800; }
+.unit-box .lbl { font-size:.83rem; opacity:.9; margin-top:.12rem; }
+.unit-eq { font-size:1.8rem; font-weight:800; color:#f7971e; }
+
+/* ---- 钟表 ---- */
+.clock-wrap { display:flex; justify-content:center; margin:1.2rem 0; }
+canvas { border-radius:50%; box-shadow:0 6px 22px rgba(0,0,0,.18); }
+.clock-label { text-align:center; font-size:1.5rem; font-weight:800; color:#f7971e; letter-spacing:2px; }
+.clock-hint   { text-align:center; color:#aaa; font-size:.85rem; margin-top:.25rem; }
+
+/* ---- 互动秒表 ---- */
+.stopwatch-box {
+  background:linear-gradient(135deg,#1a1a2e,#16213e);
+  border-radius:20px; padding:1.4rem; text-align:center; margin:1rem 0;
+  box-shadow:0 6px 20px rgba(0,0,0,.2);
+}
+.sw-display {
+  font-size:3.5rem; font-weight:900; color:#ffd200;
+  letter-spacing:3px; margin:.5rem 0;
+  font-variant-numeric:tabular-nums; min-height:4.2rem;
+}
+.sw-label { color:rgba(255,255,255,.6); font-size:.9rem; }
+.sw-btn {
+  background:linear-gradient(135deg,#f7971e,#ffd200);
+  border:none; border-radius:50px; padding:.7rem 2rem;
+  font-size:1.1rem; font-weight:800; color:#333; cursor:pointer;
+  margin:.5rem .3rem; transition:transform .2s; font-family:inherit;
+  box-shadow:0 3px 12px rgba(247,151,30,.4);
+}
+.sw-btn:hover { transform:scale(1.06); }
+.sw-btn.stop { background:linear-gradient(135deg,#f953c6,#b91d73); color:white; }
+.sw-btn.reset { background:rgba(255,255,255,.15); color:white; }
+.sw-progress { margin:.8rem auto 0; max-width:300px; height:10px; background:rgba(255,255,255,.1); border-radius:5px; overflow:hidden; }
+.sw-progress-bar { height:100%; background:linear-gradient(90deg,#f7971e,#ffd200); border-radius:5px; width:0%; transition:width .5s linear; }
+.sw-message { color:#ffd200; font-size:1.1rem; font-weight:700; margin-top:.6rem; min-height:1.4rem; }
+
+/* ---- 时间轴 ---- */
+.timeline-box { background:#f0f8ff; border-radius:16px; padding:1.2rem; margin:1rem 0; }
+.tl-line { position:relative; height:60px; margin:.5rem 0; }
+.tl-bar { position:absolute; top:24px; height:5px; background:linear-gradient(90deg,#4facfe,#00f2fe); border-radius:3px; }
+.tl-tick { position:absolute; top:10px; display:flex; flex-direction:column; align-items:center; }
+.tl-tick .vline { width:2px; height:18px; }
+.tl-tick .lbl { font-size:.8rem; font-weight:700; margin-top:2px; white-space:nowrap; }
+.tl-span { position:absolute; top:40px; font-size:.78rem; font-weight:700; color:#4facfe; white-space:nowrap; }
+
+/* ---- 步骤演示 ---- */
+.steps { background:#f0fdf5; border-radius:14px; padding:1.1rem; margin:1rem 0; }
+.step-row { display:flex; align-items:flex-start; gap:.7rem; margin:.55rem 0; font-size:1rem; line-height:1.5; }
+.step-num {
+  background:#f7971e; color:white; border-radius:50%;
+  width:26px; height:26px; display:flex; align-items:center; justify-content:center;
+  font-size:.83rem; font-weight:800; flex-shrink:0; margin-top:.1rem;
+}
+
+/* ---- 练习题 ---- */
+.quiz-section { margin-top:1.6rem; border-top:2px dashed #f0d080; padding-top:1.3rem; }
+.quiz-title { font-size:1.1rem; font-weight:800; color:#555; margin-bottom:.5rem; }
+.quiz-progress { font-size:.85rem; color:#aaa; margin-bottom:.7rem; }
+
+.question { background:#f8f8f8; border-radius:16px; padding:1.2rem; margin:.8rem 0; display:none; }
+.question.show { display:block; animation:slideIn .3s ease-out; }
+.q-text { font-size:1.08rem; font-weight:700; color:#333; margin-bottom:.7rem; }
+.q-context { font-size:.85rem; color:#888; margin-bottom:.5rem; font-style:italic; }
+
+.options { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
+.opt-btn {
+  background:white; border:2.5px solid #e0e0e0; border-radius:12px;
+  padding:.62rem .8rem; font-size:.98rem; cursor:pointer;
+  transition:all .2s; font-weight:600; color:#444; font-family:inherit;
+}
+.opt-btn:hover:not(:disabled) { border-color:#f7971e; background:#FFF8E8; transform:scale(1.02); }
+.opt-btn.correct { background:#d4edda; border-color:#28a745; color:#155724; animation:correctPop .3s ease-out; }
+.opt-btn.wrong   { background:#f8d7da; border-color:#dc3545; color:#721c24; animation:wrongShake .3s ease-out; }
+@keyframes correctPop  { 0%{transform:scale(.95)} 60%{transform:scale(1.06)} 100%{transform:scale(1)} }
+@keyframes wrongShake  { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+.feedback { margin-top:.7rem; font-size:1rem; font-weight:700; min-height:1.3rem; text-align:center; }
+.feedback.ok  { color:#28a745; }
+.feedback.err { color:#dc3545; }
+
+/* 提示按钮 */
+.hint-btn {
+  display:none; margin-top:.5rem;
+  background:transparent; border:1.5px dashed #ccc; border-radius:50px;
+  padding:.3rem .9rem; font-size:.85rem; color:#999; cursor:pointer;
+  font-family:inherit; transition:all .2s;
+}
+.hint-btn.show { display:inline-block; }
+.hint-btn:hover { border-color:#f7971e; color:#f7971e; }
+.hint-box {
+  display:none; background:#fff8e8; border:1.5px dashed #ffd200;
+  border-radius:10px; padding:.6rem .9rem; margin-top:.4rem;
+  font-size:.9rem; color:#b8860b;
+}
+.hint-box.show { display:block; animation:slideIn .2s ease-out; }
+
+/* ---- 完成 ---- */
+.completion { display:none; text-align:center; padding:1.8rem; animation:popIn .5s ease-out; }
+.completion.show { display:block; }
+@keyframes popIn { from{transform:scale(.6);opacity:0} to{transform:scale(1);opacity:1} }
+.completion-stars { font-size:3rem; margin-bottom:.6rem; }
+.completion h3 { font-size:1.4rem; font-weight:800; color:#333; }
+.completion p { color:#777; margin:.5rem 0 1.2rem; font-size:1rem; }
+.next-btn {
+  background:linear-gradient(135deg,#f7971e,#ffd200);
+  border:none; border-radius:50px; padding:.75rem 2rem;
+  font-size:1.05rem; font-weight:800; color:white; cursor:pointer;
+  box-shadow:0 4px 15px rgba(247,151,30,.4); transition:transform .2s; font-family:inherit;
+}
+.next-btn:hover { transform:scale(1.05); }
+
+@keyframes flystar { 0%{opacity:1;transform:scale(1)} 100%{opacity:0;transform:translateY(-70px) scale(2.2)} }
+.confetti-piece {
+  position:fixed; pointer-events:none; z-index:999;
+  animation:cfFall linear forwards;
+}
+@keyframes cfFall { 0%{transform:translateY(-20px) rotate(0);opacity:1} 100%{transform:translateY(100vh) rotate(720deg);opacity:0} }
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <a href="index.html" class="back-btn">← 返回</a>
+  <span class="header-title">🕐 第一单元 · 时、分、秒</span>
+  <span class="header-stars">⭐ <span id="starCount">0</span></span>
+</header>
+
+<nav class="lesson-nav">
+  <button class="lesson-btn active" onclick="showLesson(1)">第一课 · 认识时间</button>
+  <button class="lesson-btn"        onclick="showLesson(2)">第二课 · 认识钟表</button>
+  <button class="lesson-btn"        onclick="showLesson(3)">第三课 · 时间计算</button>
+</nav>
+
+<div class="lesson-area">
+
+<!-- ================================================================ -->
+<!--  第一课：认识时间单位（4步）                                      -->
+<!-- ================================================================ -->
+<div class="lesson-card active" id="lesson1">
+
+  <!-- 步骤进度点 -->
+  <div id="stepDots1" style="display:flex;gap:6px;margin-bottom:1rem"></div>
+
+  <!-- Step 0: 故事引入 -->
+  <div class="t-step active" id="L1S0">
+    <div class="story-box">
+      <div class="story-bird">🐦</div>
+      <div class="story-text">
+        小麻雀叽叽有一天问妈妈：<br>
+        <strong>「妈妈，1秒到底有多长？」</strong><br><br>
+        妈妈笑着说：「你看，你的心脏每跳一下，就是大约 <strong>1秒</strong>！」<br>
+        叽叽好奇地把小翅膀放在胸口……
+      </div>
+    </div>
+    <div class="heartbeat-wrap">
+      <div class="heart-icon">❤️</div>
+      <div class="heart-counter" id="heartCounter">感受一下……</div>
+    </div>
+    <div class="info-block">
+      💡 <strong>1秒</strong>，就是心脏跳动一次的时间！很短很短哦～
+    </div>
+  </div>
+
+  <!-- Step 1: 60秒 = 1分 -->
+  <div class="t-step" id="L1S1">
+    <div class="big-formula">60 秒 = 1 分钟 ⏱️</div>
+    <div class="info-block">
+      秒针每走 <strong>60 小格</strong>，就绕了一圈，这就是 <strong>1分钟</strong>！<br>
+      看下面的小点点，一共 60 个，代表 60 秒——
+    </div>
+    <div style="text-align:center;margin:.8rem 0">
+      <div class="dot-grid" id="dotGrid60"></div>
+      <button onclick="animateDots()" style="
+        margin-top:.7rem;background:#f7971e;border:none;border-radius:50px;
+        padding:.45rem 1.3rem;color:white;font-weight:700;cursor:pointer;
+        font-size:.92rem;font-family:inherit;">
+        ▶ 点亮 60 秒！
+      </button>
+    </div>
+    <div class="units-row">
+      <div class="unit-box" style="background:linear-gradient(135deg,#f953c6,#b91d73)">
+        <div class="val">60</div><div class="lbl">秒</div>
+      </div>
+      <div class="unit-eq">=</div>
+      <div class="unit-box" style="background:linear-gradient(135deg,#f7971e,#ffd200)">
+        <div class="val">1</div><div class="lbl">分钟</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2: 60分 = 1时 -->
+  <div class="t-step" id="L1S2">
+    <div class="big-formula">60 分钟 = 1 小时 🕐</div>
+    <div class="info-block">
+      分针走一大圈，正好是 <strong>60分钟</strong>，也就是 <strong>1小时</strong>！
+    </div>
+    <div class="units-row">
+      <div class="unit-box" style="background:linear-gradient(135deg,#f7971e,#ffd200)">
+        <div class="val">60</div><div class="lbl">分钟</div>
+      </div>
+      <div class="unit-eq">=</div>
+      <div class="unit-box" style="background:linear-gradient(135deg,#667eea,#764ba2)">
+        <div class="val">1</div><div class="lbl">小时</div>
+      </div>
+    </div>
+    <div class="info-block" style="background:#e8f5e9;border-color:#4caf50;color:#2d6a4f">
+      📝 <strong>记住口诀：</strong><br>
+      一时六十分，一分六十秒！<br><br>
+      💡 换算：<br>
+      2分钟 = 2 × 60 = <strong>120秒</strong><br>
+      3小时 = 3 × 60 = <strong>180分钟</strong>
+    </div>
+  </div>
+
+  <!-- Step 3: 互动秒表 -->
+  <div class="t-step" id="L1S3">
+    <div class="info-block" style="text-align:center;font-size:1.1rem">
+      🎮 来试试！<strong>按下开始，数数 10 秒有多长</strong>，感受一下时间！
+    </div>
+    <div class="stopwatch-box">
+      <div class="sw-label">秒表</div>
+      <div class="sw-display" id="swDisplay">00.0</div>
+      <div class="sw-progress"><div class="sw-progress-bar" id="swBar"></div></div>
+      <div class="sw-message" id="swMsg"></div>
+      <div style="margin-top:.8rem">
+        <button class="sw-btn" id="swStartBtn" onclick="swToggle()">▶ 开始</button>
+        <button class="sw-btn reset" onclick="swReset()">↺ 重置</button>
+      </div>
+    </div>
+    <div class="info-block">
+      ⭐ 感受到了吗？<strong>10秒</strong>其实并不算长，而 <strong>60个10秒</strong> 才是1分钟！<br>
+      准备好了就点「开始练习」吧！
+    </div>
+  </div>
+
+  <!-- 导航 -->
+  <div class="step-nav" id="nav1">
+    <button class="sn-btn prev-btn" id="prev1" onclick="prevStep(1)" disabled>← 上一步</button>
+    <div id="navDots1" class="step-dots"></div>
+    <button class="sn-btn" id="next1" onclick="nextOrQuiz(1)">下一步 →</button>
+  </div>
+
+  <!-- 练习题 -->
+  <div class="quiz-section" id="quiz1" style="display:none">
+    <div class="quiz-title">✏️ 练一练！（5道题，答对得星星⭐）</div>
+    <div class="quiz-progress" id="qp1">已答 0 / 5 题</div>
+
+    <div class="question show" data-idx="0" data-hint="想想：1小时=60分，那2小时=2×60=？">
+      <div class="q-text">1 小时 = _____ 分钟</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,1,false)">30 分钟</button>
+        <button class="opt-btn" onclick="answer(this,1,true)">60 分钟</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">100 分钟</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">24 分钟</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">口诀：<strong>一时六十分</strong>！1小时=60分钟</div>
+    </div>
+
+    <div class="question" data-idx="1" data-hint="口诀：一分六十秒！">
+      <div class="q-text">1 分钟 = _____ 秒</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,1,true)">60 秒</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">30 秒</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">100 秒</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">10 秒</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">口诀：<strong>一分六十秒</strong>！1分钟=60秒</div>
+    </div>
+
+    <div class="question" data-idx="2" data-hint="2分钟 = 2 × 60秒 = ?">
+      <div class="q-text">2 分钟 = _____ 秒</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,1,false)">100 秒</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">60 秒</button>
+        <button class="opt-btn" onclick="answer(this,1,true)">120 秒</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">20 秒</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">2分钟 = 2 × 60秒 = <strong>120秒</strong></div>
+    </div>
+
+    <div class="question" data-idx="3" data-hint="3小时 = 3 × 60分钟 = ?">
+      <div class="q-text">3 小时 = _____ 分钟</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,1,false)">120 分钟</button>
+        <button class="opt-btn" onclick="answer(this,1,true)">180 分钟</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">300 分钟</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">30 分钟</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">3小时 = 3 × 60分 = <strong>180分</strong></div>
+    </div>
+
+    <div class="question" data-idx="4" data-hint="90秒=60秒+30秒=1分+30秒">
+      <div class="q-text">90 秒 = _____ 分 _____ 秒</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,1,false)">2 分 0 秒</button>
+        <button class="opt-btn" onclick="answer(this,1,true)">1 分 30 秒</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">1 分 20 秒</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">0 分 90 秒</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">90 = 60 + 30，所以是 <strong>1分30秒</strong></div>
+    </div>
+
+    <div class="completion" id="comp1">
+      <div class="completion-stars">🌟🌟🌟</div>
+      <h3>太棒啦！第一课完成！</h3>
+      <p>时、分、秒的秘密你全搞清楚了！🎉</p>
+      <button class="next-btn" onclick="showLesson(2)">下一课 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!--  第二课：认识钟表（4步）                                          -->
+<!-- ================================================================ -->
+<div class="lesson-card" id="lesson2">
+  <div id="stepDots2" style="display:flex;gap:6px;margin-bottom:1rem"></div>
+
+  <!-- Step 0: 认识三根指针 -->
+  <div class="t-step active" id="L2S0">
+    <div class="story-box">
+      <div class="story-bird">🐦</div>
+      <div class="story-text">
+        叽叽抬起头，看见墙上的大钟。<br>
+        「那三根长长短短的棍子是什么？」<br>
+        妈妈说：<strong>「那叫指针，有三根哦！」</strong>
+      </div>
+    </div>
+    <div class="info-block">
+      ⬛ <strong>时针</strong>（最短最粗）—— 指着几，就是几时<br>
+      🔵 <strong>分针</strong>（长一些）—— 每走一大格 = 5分钟<br>
+      🟠 <strong>秒针</strong>（最长最细）—— 转一圈 = 60秒
+    </div>
+    <div class="clock-wrap"><canvas id="clockCanvas" width="220" height="220"></canvas></div>
+    <div class="clock-label" id="clockTimeText">--:--:--</div>
+    <div class="clock-hint">↑ 这是现在的时间，三根指针都在走动！</div>
+  </div>
+
+  <!-- Step 1: 怎么读时间 -->
+  <div class="t-step" id="L2S1">
+    <div class="big-formula">先看时针，再看分针 👀</div>
+    <div class="steps">
+      <div class="step-row">
+        <div class="step-num">1</div>
+        <div>看 <strong>时针</strong>（最短）：它指着 <strong>几</strong>，就是 <strong>几时</strong></div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">2</div>
+        <div>看 <strong>分针</strong>（较长）：从 12 开始数，它走了几大格，每格 <strong>5分钟</strong></div>
+      </div>
+      <div class="step-row">
+        <div class="step-num" style="background:#11998e">✓</div>
+        <div>合在一起，就是完整的时间！</div>
+      </div>
+    </div>
+    <div class="info-block">
+      🌰 <strong>例子读时间：</strong><br>
+      时针指 <strong>3</strong>，分针指 <strong>12</strong> → <strong>3:00（3时整）</strong><br>
+      时针指 <strong>6</strong>，分针指 <strong>6</strong>（走了6大格=30分）→ <strong>6:30</strong><br>
+      时针在 <strong>2和3之间</strong>，分针指 <strong>9</strong>（=45分）→ <strong>2:45</strong>
+    </div>
+  </div>
+
+  <!-- Step 2: 分针读数练习（看图) -->
+  <div class="t-step" id="L2S2">
+    <div class="info-block" style="text-align:center;font-size:1.05rem">
+      🎯 <strong>分针特别重要！</strong>来记一记分针指向每个数字代表几分钟——
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin:1rem 0;text-align:center">
+      <!-- 12个数字对应分钟 -->
+      <div style="background:#fff8e8;border-radius:10px;padding:.5rem;font-size:.82rem"><strong>12</strong><br><span style="color:#f7971e">0分</span></div>
+      <div style="background:#fff8e8;border-radius:10px;padding:.5rem;font-size:.82rem"><strong>1</strong><br><span style="color:#f7971e">5分</span></div>
+      <div style="background:#fff8e8;border-radius:10px;padding:.5rem;font-size:.82rem"><strong>2</strong><br><span style="color:#f7971e">10分</span></div>
+      <div style="background:#fff8e8;border-radius:10px;padding:.5rem;font-size:.82rem"><strong>3</strong><br><span style="color:#f7971e">15分</span></div>
+      <div style="background:#fff8e8;border-radius:10px;padding:.5rem;font-size:.82rem"><strong>4</strong><br><span style="color:#f7971e">20分</span></div>
+      <div style="background:#fff8e8;border-radius:10px;padding:.5rem;font-size:.82rem"><strong>5</strong><br><span style="color:#f7971e">25分</span></div>
+      <div style="background:#e8f8f0;border-radius:10px;padding:.5rem;font-size:.82rem;border:2px solid #4caf50"><strong>6</strong><br><span style="color:#11998e">30分</span></div>
+      <div style="background:#fff8e8;border-radius:10px;padding:.5rem;font-size:.82rem"><strong>7</strong><br><span style="color:#f7971e">35分</span></div>
+      <div style="background:#fff8e8;border-radius:10px;padding:.5rem;font-size:.82rem"><strong>8</strong><br><span style="color:#f7971e">40分</span></div>
+      <div style="background:#fff8e8;border-radius:10px;padding:.5rem;font-size:.82rem"><strong>9</strong><br><span style="color:#f7971e">45分</span></div>
+      <div style="background:#fff8e8;border-radius:10px;padding:.5rem;font-size:.82rem"><strong>10</strong><br><span style="color:#f7971e">50分</span></div>
+      <div style="background:#fff8e8;border-radius:10px;padding:.5rem;font-size:.82rem"><strong>11</strong><br><span style="color:#f7971e">55分</span></div>
+    </div>
+    <div class="info-block">
+      🔑 <strong>小窍门</strong>：分针指的数字 × 5 = 分钟数！<br>
+      比如：分针指 7，7 × 5 = <strong>35分</strong>！
+    </div>
+  </div>
+
+  <!-- Step 3: 猜时间互动 -->
+  <div class="t-step" id="L2S3">
+    <div class="info-block" style="text-align:center">
+      🎮 <strong>考考你！</strong>看下面的钟表，它显示的是几时几分？
+    </div>
+    <div class="clock-wrap"><canvas id="quizClock" width="180" height="180"></canvas></div>
+    <div id="clockQuizText" style="text-align:center;font-size:1.2rem;font-weight:800;color:#f7971e;margin:.5rem 0"></div>
+    <div class="options" id="clockQuizOpts" style="max-width:400px;margin:0 auto"></div>
+    <div id="clockQuizFb" style="text-align:center;font-size:1rem;font-weight:700;min-height:1.3rem;margin-top:.6rem"></div>
+    <button onclick="nextClockQuiz()" id="clockNextBtn" style="display:none;margin:.8rem auto;display:block;background:linear-gradient(135deg,#f7971e,#ffd200);border:none;border-radius:50px;padding:.55rem 1.3rem;font-size:.95rem;font-weight:800;color:white;cursor:pointer;font-family:inherit">下一题 →</button>
+  </div>
+
+  <!-- 导航 -->
+  <div class="step-nav" id="nav2">
+    <button class="sn-btn prev-btn" id="prev2" onclick="prevStep(2)" disabled>← 上一步</button>
+    <div id="navDots2" class="step-dots"></div>
+    <button class="sn-btn" id="next2" onclick="nextOrQuiz(2)">下一步 →</button>
+  </div>
+
+  <!-- 练习 -->
+  <div class="quiz-section" id="quiz2" style="display:none">
+    <div class="quiz-title">✏️ 练一练！（5道题）</div>
+    <div class="quiz-progress" id="qp2">已答 0 / 5 题</div>
+
+    <div class="question show" data-idx="0">
+      <div class="q-text">小明 8:00 起床，这时时针指向数字___</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,2,false)">12</button>
+        <button class="opt-btn" onclick="answer(this,2,true)">8</button>
+        <button class="opt-btn" onclick="answer(this,2,false)">6</button>
+        <button class="opt-btn" onclick="answer(this,2,false)">3</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">时针指着几，就是几时。8:00 时，时针指 <strong>8</strong></div>
+    </div>
+
+    <div class="question" data-idx="1">
+      <div class="q-text">分针指向数字 6，表示___分</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,2,false)">6 分</button>
+        <button class="opt-btn" onclick="answer(this,2,true)">30 分</button>
+        <button class="opt-btn" onclick="answer(this,2,false)">60 分</button>
+        <button class="opt-btn" onclick="answer(this,2,false)">12 分</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">6 × 5 = <strong>30</strong>，分针指 6 表示 30 分</div>
+    </div>
+
+    <div class="question" data-idx="2">
+      <div class="q-text">分针走一大格（如从 1 到 2）经过___分钟</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,2,false)">1 分钟</button>
+        <button class="opt-btn" onclick="answer(this,2,true)">5 分钟</button>
+        <button class="opt-btn" onclick="answer(this,2,false)">10 分钟</button>
+        <button class="opt-btn" onclick="answer(this,2,false)">60 分钟</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">钟面一共 12 大格，60÷12 = <strong>5分钟</strong>每格</div>
+    </div>
+
+    <div class="question" data-idx="3">
+      <div class="q-text">时针指 9，分针指 12，时间是___</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,2,false)">12:09</button>
+        <button class="opt-btn" onclick="answer(this,2,false)">9:12</button>
+        <button class="opt-btn" onclick="answer(this,2,true)">9:00</button>
+        <button class="opt-btn" onclick="answer(this,2,false)">12:00</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">时针→9，分针→12（12×5=0分）→ <strong>9:00</strong></div>
+    </div>
+
+    <div class="question" data-idx="4">
+      <div class="q-text">秒针走完一整圈需要___</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,2,false)">1 小时</button>
+        <button class="opt-btn" onclick="answer(this,2,false)">10 秒</button>
+        <button class="opt-btn" onclick="answer(this,2,true)">60 秒（1分钟）</button>
+        <button class="opt-btn" onclick="answer(this,2,false)">30 秒</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">秒针一圈 = 60秒 = <strong>1分钟</strong></div>
+    </div>
+
+    <div class="completion" id="comp2">
+      <div class="completion-stars">🌟🌟🌟</div>
+      <h3>厉害！钟表达人！</h3>
+      <p>你完全学会看时间了！继续第三课吧！🎉</p>
+      <button class="next-btn" onclick="showLesson(3)">下一课 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!--  第三课：时间计算（3步）                                          -->
+<!-- ================================================================ -->
+<div class="lesson-card" id="lesson3">
+  <div id="stepDots3" style="display:flex;gap:6px;margin-bottom:1rem"></div>
+
+  <!-- Step 0: 故事引入 -->
+  <div class="t-step active" id="L3S0">
+    <div class="story-box">
+      <div class="story-bird">🐦</div>
+      <div class="story-text">
+        小明要去上学了。妈妈问：<br>
+        <strong>「你 8:00 出门，8:30 到学校，路上走了多久呀？」</strong><br><br>
+        小明皱起眉头……你能帮帮他吗？
+      </div>
+    </div>
+    <div class="info-block">
+      🔑 <strong>关键公式：</strong><br>
+      <strong style="font-size:1.2rem">经过时间 = 结束时间 − 开始时间</strong>
+    </div>
+  </div>
+
+  <!-- Step 1: 详细方法 -->
+  <div class="t-step" id="L3S1">
+    <div class="big-formula">结束时间 − 开始时间 = 经过时间</div>
+
+    <div class="timeline-box">
+      <p style="font-weight:700;color:#333;margin-bottom:.4rem">
+        🌰 8:00 出门 → 8:30 到校
+      </p>
+      <div class="tl-line">
+        <div class="tl-bar" style="left:8%;width:48%"></div>
+        <div class="tl-tick" style="left:8%">
+          <div class="vline" style="background:#555"></div>
+          <div class="lbl">8:00</div>
+        </div>
+        <div class="tl-tick" style="left:56%">
+          <div class="vline" style="background:#f7971e"></div>
+          <div class="lbl" style="color:#f7971e">8:30</div>
+        </div>
+        <div class="tl-span" style="left:20%">← 30 分钟 →</div>
+      </div>
+      <p style="color:#555;font-size:.9rem">30 − 0 = <strong>30分钟</strong> ✅</p>
+    </div>
+
+    <div class="info-block">
+      💡 <strong>跨小时计算（分两步）：</strong><br>
+      例：10:30 → 11:10<br>
+      ① 10:30 → 11:00 ：还差 <strong>30分钟</strong><br>
+      ② 11:00 → 11:10 ：再走 <strong>10分钟</strong><br>
+      合计：30 + 10 = <strong>40分钟</strong> ✅
+    </div>
+
+    <div class="info-block" style="background:#e8f5e9;border-color:#4caf50;color:#2d6a4f">
+      📅 <strong>反过来算（加法）：</strong>知道开始时间和经过时间，求结束时间<br>
+      8:20 + 25分钟 = ?<br>
+      20 + 25 = 45，所以是 <strong>8:45</strong> ✅
+    </div>
+  </div>
+
+  <!-- Step 2: 两个时钟示意 -->
+  <div class="t-step" id="L3S2">
+    <div class="info-block" style="text-align:center">
+      🎮 <strong>看两个钟，算出经过了多少分钟</strong>
+    </div>
+    <div style="display:flex;justify-content:center;align-items:center;gap:1.5rem;flex-wrap:wrap;margin:1rem 0">
+      <div style="text-align:center">
+        <p style="font-size:.85rem;color:#888;margin-bottom:.3rem">开始时间</p>
+        <canvas id="clock2a" width="140" height="140"></canvas>
+        <p id="clock2aLabel" style="font-size:1.1rem;font-weight:800;color:#555;margin-top:.3rem"></p>
+      </div>
+      <div style="font-size:2rem">→</div>
+      <div style="text-align:center">
+        <p style="font-size:.85rem;color:#f7971e;margin-bottom:.3rem">结束时间</p>
+        <canvas id="clock2b" width="140" height="140"></canvas>
+        <p id="clock2bLabel" style="font-size:1.1rem;font-weight:800;color:#f7971e;margin-top:.3rem"></p>
+      </div>
+    </div>
+    <div id="dualClockQuestion" style="text-align:center;font-size:1.1rem;font-weight:700;color:#333;margin:.5rem 0"></div>
+    <div class="options" id="dualClockOpts" style="max-width:380px;margin:0 auto"></div>
+    <div id="dualClockFb" style="text-align:center;font-weight:700;min-height:1.3rem;margin-top:.6rem"></div>
+  </div>
+
+  <!-- 导航 -->
+  <div class="step-nav" id="nav3">
+    <button class="sn-btn prev-btn" id="prev3" onclick="prevStep(3)" disabled>← 上一步</button>
+    <div id="navDots3" class="step-dots"></div>
+    <button class="sn-btn" id="next3" onclick="nextOrQuiz(3)">下一步 →</button>
+  </div>
+
+  <!-- 练习 -->
+  <div class="quiz-section" id="quiz3" style="display:none">
+    <div class="quiz-title">✏️ 练一练！（5道题）</div>
+    <div class="quiz-progress" id="qp3">已答 0 / 5 题</div>
+
+    <div class="question show" data-idx="0">
+      <div class="q-text">小明 8:00 出门，8:30 到学校，路上走了几分钟？</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,3,false)">20 分钟</button>
+        <button class="opt-btn" onclick="answer(this,3,true)">30 分钟</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">40 分钟</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">8 分钟</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">8:30 − 8:00 = <strong>30分钟</strong></div>
+    </div>
+
+    <div class="question" data-idx="1">
+      <div class="q-text">电影 2:00 开始，3:30 结束，共放映了多长时间？</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,3,false)">1 小时</button>
+        <button class="opt-btn" onclick="answer(this,3,true)">1 小时 30 分</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">2 小时 30 分</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">30 分钟</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">3:30 − 2:00 = 1小时30分 → <strong>90分钟</strong></div>
+    </div>
+
+    <div class="question" data-idx="2">
+      <div class="q-text">现在是 10:15，再过 30 分钟是几点？</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,3,false)">10:30</button>
+        <button class="opt-btn" onclick="answer(this,3,true)">10:45</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">11:15</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">11:05</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">10:15 + 30分 → 15+30=45 → <strong>10:45</strong></div>
+    </div>
+
+    <div class="question" data-idx="3">
+      <div class="q-text">小华 7:40 开始吃早饭，吃了 20 分钟，几点吃完？</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,3,false)">7:60</button>
+        <button class="opt-btn" onclick="answer(this,3,true)">8:00</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">8:20</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">7:20</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">40 + 20 = 60，分针满60进一小时 → <strong>8:00</strong></div>
+    </div>
+
+    <div class="question" data-idx="4">
+      <div class="q-text">体育课 9:50 开始，10:30 结束，共上了几分钟？</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,3,false)">20 分钟</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">50 分钟</button>
+        <button class="opt-btn" onclick="answer(this,3,true)">40 分钟</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">30 分钟</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">9:50→10:00 = 10分，10:00→10:30 = 30分，共 <strong>40分</strong></div>
+    </div>
+
+    <div class="completion" id="comp3">
+      <div class="completion-stars">🏆✨🎊</div>
+      <h3>第一单元全部完成！</h3>
+      <p>时间单位、钟表、时间计算……你全都会了！去奖励商店看看吧！🎉</p>
+      <button class="next-btn" onclick="window.location.href='rewards.html'">🏆 去奖励商店</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- lesson-area -->
+
+<script>
+// ================================================
+//  全局状态
+// ================================================
+let stars = parseInt(localStorage.getItem('mq_stars') || '0');
+const lessonCorrect  = {1:0, 2:0, 3:0};
+const lessonAnswered = {1:0, 2:0, 3:0};
+const lessonStep     = {1:0, 2:0, 3:0};
+const lessonMaxStep  = {1:3, 2:3, 3:2};
+
+document.getElementById('starCount').textContent = stars;
+
+const PRAISES = ['太棒了！⭐','答对啦！🎉','你真厉害！🌟','数学小天才！✨','正确！加油！💪'];
+
+// ================================================
+//  切换课时
+// ================================================
+let clockStarted = false;
+let dualDrawn    = false;
+
+function showLesson(n) {
+  document.querySelectorAll('.lesson-card').forEach((c,i) =>
+    c.classList.toggle('active', i===n-1));
+  document.querySelectorAll('.lesson-btn').forEach((b,i) =>
+    b.classList.toggle('active', i===n-1));
+  if (n===2 && !clockStarted) { clockStarted=true; drawRealClock(); }
+  if (n===3 && !dualDrawn)    { dualDrawn=true; initDualClocks(); }
+}
+
+// ================================================
+//  分步导航
+// ================================================
+function initStepDots(lesson) {
+  const max = lessonMaxStep[lesson];
+  const container = document.getElementById('navDots'+lesson);
+  container.innerHTML='';
+  for(let i=0;i<=max;i++) {
+    const d = document.createElement('div');
+    d.className='sdot'+(i===0?' current':'');
+    d.id=`dot${lesson}_${i}`;
+    container.appendChild(d);
+  }
+}
+[1,2,3].forEach(initStepDots);
+
+function updateDots(lesson) {
+  const step = lessonStep[lesson];
+  const max  = lessonMaxStep[lesson];
+  for(let i=0;i<=max;i++) {
+    const d = document.getElementById(`dot${lesson}_${i}`);
+    if(!d) continue;
+    d.className='sdot';
+    if(i < step)  d.classList.add('done');
+    if(i === step) d.classList.add('current');
+  }
+  document.getElementById('prev'+lesson).disabled = (step===0);
+  document.getElementById('next'+lesson).textContent =
+    step < max ? '下一步 →' : '🚀 开始练习！';
+}
+
+function nextOrQuiz(lesson) {
+  const step = lessonStep[lesson];
+  const max  = lessonMaxStep[lesson];
+  if(step < max) {
+    goToStep(lesson, step+1);
+  } else {
+    // 进入练习
+    document.getElementById('nav'+lesson).style.display='none';
+    document.getElementById('quiz'+lesson).style.display='block';
+    document.getElementById('quiz'+lesson).scrollIntoView({behavior:'smooth',block:'start'});
+  }
+}
+
+function prevStep(lesson) {
+  if(lessonStep[lesson] > 0) goToStep(lesson, lessonStep[lesson]-1);
+}
+
+function goToStep(lesson, n) {
+  document.querySelectorAll(`#lesson${lesson} .t-step`).forEach((s,i) =>
+    s.classList.toggle('active', i===n));
+  lessonStep[lesson] = n;
+  updateDots(lesson);
+  // 特殊初始化
+  if(lesson===2 && n===2) initClockQuiz();
+  if(lesson===3 && n===2) initDualClocks();
+}
+
+// ================================================
+//  答题
+// ================================================
+function answer(btn, lesson, isCorrect) {
+  const q = btn.closest('.question');
+  const allBtns = q.querySelectorAll('.opt-btn');
+  allBtns.forEach(b => b.disabled=true);
+  const fb  = q.querySelector('.feedback');
+  const idx = parseInt(q.dataset.idx);
+
+  if(isCorrect) {
+    btn.classList.add('correct');
+    fb.textContent = PRAISES[Math.floor(Math.random()*PRAISES.length)];
+    fb.className='feedback ok';
+    lessonCorrect[lesson]++;
+    earnStar();
+    window.playCorrect?.();
+  } else {
+    btn.classList.add('wrong');
+    allBtns.forEach(b => { if(b.getAttribute('onclick').includes('true')) b.classList.add('correct'); });
+    fb.textContent='❌ 再看看提示吧，正确答案是绿色那个～';
+    fb.className='feedback err';
+    window.playWrong?.();
+    const hintBtn = q.querySelector('.hint-btn');
+    if(hintBtn) hintBtn.classList.add('show');
+  }
+
+  lessonAnswered[lesson]++;
+  document.getElementById('qp'+lesson).textContent=
+    `已答 ${lessonAnswered[lesson]} / 5 题，答对 ${lessonCorrect[lesson]} 题`;
+
+  setTimeout(() => {
+    q.classList.remove('show');
+    const all = q.closest('.quiz-section').querySelectorAll('.question');
+    if(idx+1 < all.length) {
+      all[idx+1].classList.add('show');
+    } else {
+      document.getElementById('comp'+lesson).classList.add('show');
+      window.playComplete?.();
+      launchConfetti();
+      saveDone(lesson);
+    }
+  }, 1400);
+}
+
+function showHint(btn) {
+  const box = btn.nextElementSibling;
+  box.classList.toggle('show');
+  btn.textContent = box.classList.contains('show') ? '💡 收起提示' : '💡 看提示';
+}
+
+// ================================================
+//  加星星
+// ================================================
+function earnStar() {
+  stars++;
+  localStorage.setItem('mq_stars', stars);
+  document.getElementById('starCount').textContent=stars;
+  const el=document.createElement('span');
+  el.textContent='⭐';
+  el.style.cssText='position:fixed;font-size:2rem;pointer-events:none;z-index:999;right:1.4rem;top:.8rem;animation:flystar 1s ease-out forwards;';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1000);
+  window.playStar?.();
+}
+
+function saveDone(lesson) {
+  const prev=parseInt(localStorage.getItem('mq_ch1')||'0');
+  if(lesson>prev) localStorage.setItem('mq_ch1',lesson);
+}
+
+function launchConfetti() {
+  const pool=['🎉','🎊','⭐','🌟','🎈','🎀'];
+  for(let i=0;i<22;i++) {
+    const el=document.createElement('span');
+    el.className='confetti-piece';
+    el.textContent=pool[Math.floor(Math.random()*pool.length)];
+    el.style.cssText=`left:${Math.random()*100}vw;top:-20px;font-size:${1+Math.random()*1.4}rem;animation-duration:${1.5+Math.random()*1.5}s;animation-delay:${Math.random()*.5}s;`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),3500);
+  }
+}
+
+// ================================================
+//  心跳计数器
+// ================================================
+let heartCount=0;
+const heartCtr=document.getElementById('heartCounter');
+setInterval(()=>{
+  heartCount++;
+  heartCtr.textContent=`❤️ 第 ${heartCount} 秒`;
+  heartCtr.style.animation='none';
+  requestAnimationFrame(()=>{ heartCtr.style.animation='countPop .2s ease-out'; });
+},1000);
+
+// ================================================
+//  60个点动画
+// ================================================
+const dg=document.getElementById('dotGrid60');
+for(let i=0;i<60;i++){
+  const d=document.createElement('div');d.className='tdot';d.id='td'+i;dg.appendChild(d);
+}
+let dotRunning=false;
+function animateDots(){
+  if(dotRunning)return;dotRunning=true;
+  document.querySelectorAll('.tdot').forEach(d=>d.classList.remove('lit'));
+  let i=0;
+  const iv=setInterval(()=>{ document.getElementById('td'+i).classList.add('lit');i++;if(i>=60){clearInterval(iv);dotRunning=false;} },35);
+}
+
+// ================================================
+//  实时钟表
+// ================================================
+function drawRealClock(){
+  const cv=document.getElementById('clockCanvas');
+  if(!cv)return;
+  const ctx=cv.getContext('2d');
+  const [cx,cy,r]=[110,110,100];
+  const now=new Date();
+  const h=now.getHours()%12,m=now.getMinutes(),s=now.getSeconds();
+  ctx.clearRect(0,0,220,220);
+  const g=ctx.createRadialGradient(cx,cy,20,cx,cy,r);
+  g.addColorStop(0,'#fffef5');g.addColorStop(1,'#fff8e1');
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle='#f7971e';ctx.lineWidth=5;ctx.stroke();
+  for(let i=0;i<60;i++){
+    const a=i*Math.PI/30-Math.PI/2,maj=i%5===0;
+    const inn=r-(maj?17:9);
+    ctx.beginPath();ctx.moveTo(cx+inn*Math.cos(a),cy+inn*Math.sin(a));
+    ctx.lineTo(cx+(r-4)*Math.cos(a),cy+(r-4)*Math.sin(a));
+    ctx.strokeStyle=maj?'#444':'#ccc';ctx.lineWidth=maj?3:1;ctx.stroke();
+  }
+  ctx.fillStyle='#333';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(let i=1;i<=12;i++){
+    const a=i*Math.PI/6-Math.PI/2;
+    ctx.fillText(i,cx+(r-30)*Math.cos(a),cy+(r-30)*Math.sin(a));
+  }
+  drawHand(ctx,cx,cy,(h+m/60)*Math.PI/6-Math.PI/2,54,8,'#222');
+  drawHand(ctx,cx,cy,(m+s/60)*Math.PI/30-Math.PI/2,78,5,'#4facfe');
+  drawHand(ctx,cx,cy,s*Math.PI/30-Math.PI/2,90,2,'#f7971e');
+  ctx.beginPath();ctx.arc(cx,cy,6,0,Math.PI*2);ctx.fillStyle='#333';ctx.fill();
+  const pad=n=>String(n).padStart(2,'0');
+  const el=document.getElementById('clockTimeText');
+  if(el)el.textContent=`${pad(now.getHours())}:${pad(m)}:${pad(s)}`;
+  requestAnimationFrame(drawRealClock);
+}
+function drawHand(ctx,cx,cy,angle,len,w,color){
+  ctx.beginPath();
+  ctx.moveTo(cx-Math.cos(angle)*12,cy-Math.sin(angle)*12);
+  ctx.lineTo(cx+Math.cos(angle)*len,cy+Math.sin(angle)*len);
+  ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';ctx.stroke();
+}
+function drawStaticClock(cv,h,m,small){
+  const s=small?70:90;
+  const cx=cv.width/2,cy=cv.height/2,r=s;
+  const ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const gr=ctx.createRadialGradient(cx,cy,10,cx,cy,r);
+  gr.addColorStop(0,'#fffef5');gr.addColorStop(1,'#fff8e1');
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=gr;ctx.fill();
+  ctx.strokeStyle='#f7971e';ctx.lineWidth=4;ctx.stroke();
+  for(let i=0;i<60;i++){
+    const a=i*Math.PI/30-Math.PI/2,maj=i%5===0;
+    const inn=r-(maj?13:7);
+    ctx.beginPath();ctx.moveTo(cx+inn*Math.cos(a),cy+inn*Math.sin(a));
+    ctx.lineTo(cx+(r-3)*Math.cos(a),cy+(r-3)*Math.sin(a));
+    ctx.strokeStyle=maj?'#555':'#ccc';ctx.lineWidth=maj?2.5:1;ctx.stroke();
+  }
+  const fs=small?'bold 10px':'bold 12px';
+  ctx.fillStyle='#444';ctx.font=fs+' sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(let i=1;i<=12;i++){
+    const a=i*Math.PI/6-Math.PI/2;
+    ctx.fillText(i,cx+(r-22)*Math.cos(a),cy+(r-22)*Math.sin(a));
+  }
+  const hA=(h%12+m/60)*Math.PI/6-Math.PI/2;
+  const mA=m*Math.PI/30-Math.PI/2;
+  drawHand(ctx,cx,cy,hA,small?38:54,small?6:8,'#222');
+  drawHand(ctx,cx,cy,mA,small?55:78,small?4:5,'#4facfe');
+  ctx.beginPath();ctx.arc(cx,cy,5,0,Math.PI*2);ctx.fillStyle='#333';ctx.fill();
+}
+
+// ================================================
+//  猜时间互动（第二课 Step 3）
+// ================================================
+const CLOCK_Q=[
+  {h:3,m:0,  opts:['3:00','6:00','9:00','12:00'],a:'3:00'},
+  {h:7,m:30, opts:['7:30','7:06','6:30','7:00'],a:'7:30'},
+  {h:11,m:15,opts:['11:15','11:03','11:45','3:11'],a:'11:15'},
+  {h:4,m:45, opts:['4:45','4:09','9:20','4:15'],a:'4:45'},
+  {h:9,m:20, opts:['9:04','9:20','4:45','3:09'],a:'9:20'},
+];
+let cqIdx=0;
+function initClockQuiz(){ cqIdx=0; showClockQ(); }
+function showClockQ(){
+  if(cqIdx>=CLOCK_Q.length){
+    document.getElementById('clockQuizText').textContent='✅ 全部答对！继续下一步！';
+    document.getElementById('clockQuizOpts').innerHTML='';
+    document.getElementById('clockNextBtn').style.display='none';
+    return;
+  }
+  const q=CLOCK_Q[cqIdx];
+  const cv=document.getElementById('quizClock');
+  drawStaticClock(cv,q.h,q.m,false);
+  document.getElementById('clockQuizText').textContent='这个钟显示的是几时几分？';
+  document.getElementById('clockQuizFb').textContent='';
+  document.getElementById('clockNextBtn').style.display='none';
+  const optsEl=document.getElementById('clockQuizOpts');
+  optsEl.innerHTML='';
+  q.opts.forEach(o=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn';btn.textContent=o;btn.style.fontFamily='inherit';
+    btn.onclick=()=>{
+      optsEl.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+      if(o===q.a){
+        btn.classList.add('correct');
+        document.getElementById('clockQuizFb').textContent='✅ 太棒了！答对了！';
+        document.getElementById('clockQuizFb').style.color='#28a745';
+        earnStar();
+      }else{
+        btn.classList.add('wrong');
+        optsEl.querySelectorAll('.opt-btn').forEach(b=>{if(b.textContent===q.a)b.classList.add('correct');});
+        document.getElementById('clockQuizFb').textContent='❌ 再看看！正确答案是绿色';
+        document.getElementById('clockQuizFb').style.color='#dc3545';
+      }
+      document.getElementById('clockNextBtn').style.display='block';
+    };
+    optsEl.appendChild(btn);
+  });
+}
+function nextClockQuiz(){ cqIdx++; showClockQ(); }
+
+// ================================================
+//  双钟互动（第三课 Step 3）
+// ================================================
+const DUAL_Q=[
+  {h1:9,m1:0, h2:9,m2:40, opts:['30分钟','40分钟','20分钟','50分钟'],a:'40分钟'},
+  {h1:2,m1:15,h2:3,m2:0,  opts:['45分钟','30分钟','15分钟','1小时'],a:'45分钟'},
+  {h1:7,m1:50,h2:8,m2:20, opts:['20分钟','40分钟','30分钟','10分钟'],a:'30分钟'},
+];
+let dqIdx=0;
+function initDualClocks(){ dqIdx=0; showDualQ(); }
+function showDualQ(){
+  if(dqIdx>=DUAL_Q.length){
+    document.getElementById('dualClockQuestion').textContent='✅ 全部答对！准备开始练习！';
+    document.getElementById('dualClockOpts').innerHTML='';
+    return;
+  }
+  const q=DUAL_Q[dqIdx];
+  const cv1=document.getElementById('clock2a'), cv2=document.getElementById('clock2b');
+  drawStaticClock(cv1,q.h1,q.m1,true);
+  drawStaticClock(cv2,q.h2,q.m2,true);
+  const fmt=(h,m)=>`${h}:${String(m).padStart(2,'0')}`;
+  document.getElementById('clock2aLabel').textContent=fmt(q.h1,q.m1);
+  document.getElementById('clock2bLabel').textContent=fmt(q.h2,q.m2);
+  document.getElementById('dualClockQuestion').textContent=`从 ${fmt(q.h1,q.m1)} 到 ${fmt(q.h2,q.m2)}，经过了多少时间？`;
+  document.getElementById('dualClockFb').textContent='';
+  const opts=document.getElementById('dualClockOpts');
+  opts.innerHTML='';
+  q.opts.forEach(o=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn';btn.textContent=o;btn.style.fontFamily='inherit';
+    btn.onclick=()=>{
+      opts.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+      if(o===q.a){
+        btn.classList.add('correct');
+        document.getElementById('dualClockFb').textContent='✅ 答对了！真聪明！';
+        document.getElementById('dualClockFb').style.color='#28a745';
+        earnStar();
+        setTimeout(()=>{ dqIdx++; showDualQ(); },1200);
+      }else{
+        btn.classList.add('wrong');
+        opts.querySelectorAll('.opt-btn').forEach(b=>{if(b.textContent===q.a)b.classList.add('correct');});
+        document.getElementById('dualClockFb').textContent='❌ 加减一下试试！';
+        document.getElementById('dualClockFb').style.color='#dc3545';
+      }
+    };
+    opts.appendChild(btn);
+  });
+}
+
+// ================================================
+//  互动秒表
+// ================================================
+let swRunning=false,swElapsed=0,swInterval=null;
+function swToggle(){
+  if(swRunning){
+    clearInterval(swInterval); swRunning=false;
+    document.getElementById('swStartBtn').textContent='▶ 继续';
+  }else{
+    swRunning=true;
+    document.getElementById('swStartBtn').textContent='⏸ 暂停';
+    document.getElementById('swStartBtn').className='sw-btn stop';
+    swInterval=setInterval(()=>{
+      swElapsed+=0.1;
+      const s=swElapsed.toFixed(1);
+      document.getElementById('swDisplay').textContent=
+        String(Math.floor(swElapsed)).padStart(2,'0')+'.'+s.split('.')[1];
+      const pct=Math.min(swElapsed/60*100,100);
+      document.getElementById('swBar').style.width=pct+'%';
+      const msg=document.getElementById('swMsg');
+      if(swElapsed>=10&&swElapsed<10.2)  msg.textContent='10秒到了！感受到了吗？⏱️';
+      if(swElapsed>=30&&swElapsed<30.2)  msg.textContent='30秒，半分钟！';
+      if(swElapsed>=60) { clearInterval(swInterval);swRunning=false;msg.textContent='🎉 1分钟到了！真的过去了60秒！'; }
+    },100);
+  }
+}
+function swReset(){
+  clearInterval(swInterval);swRunning=false;swElapsed=0;
+  document.getElementById('swDisplay').textContent='00.0';
+  document.getElementById('swBar').style.width='0%';
+  document.getElementById('swMsg').textContent='';
+  document.getElementById('swStartBtn').textContent='▶ 开始';
+  document.getElementById('swStartBtn').className='sw-btn';
+}
+
+// CSS补充
+const ks=document.createElement('style');
+ks.textContent='@keyframes flystar{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-70px) scale(2.2)}}';
+document.head.appendChild(ks);
+</script>
+<script src="sound.js"></script>
+</body>
+</html>

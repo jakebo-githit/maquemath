@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第六单元 · 数学广角·集合 · 小麻雀数学</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'PingFang SC','Microsoft YaHei',sans-serif;
+  background:linear-gradient(160deg,#f7ce68 0%,#fbab7e 100%);
+  min-height:100vh;
+}
+header {
+  text-align:center; padding:1.5rem 1rem 1rem;
+  background:rgba(255,255,255,.15); backdrop-filter:blur(8px);
+}
+.back-btn {
+  display:inline-flex; align-items:center; gap:.4rem;
+  background:rgba(255,255,255,.3); border:none; border-radius:50px;
+  padding:.4rem 1rem; color:#fff; font-size:.95rem; cursor:pointer;
+  text-decoration:none; margin-bottom:.8rem; transition:background .2s;
+}
+.back-btn:hover { background:rgba(255,255,255,.5); }
+header h1 { color:#fff; font-size:clamp(1.5rem,4vw,2.2rem);
+  text-shadow:0 2px 8px rgba(0,0,0,.2); }
+header p { color:rgba(255,255,255,.85); margin-top:.3rem; }
+.star-bar { display:inline-flex; align-items:center; gap:.5rem;
+  background:rgba(255,255,255,.25); border-radius:50px;
+  padding:.35rem 1rem; color:#fff; font-weight:700; margin-top:.6rem; }
+
+.lesson-tabs {
+  display:flex; gap:.6rem; justify-content:center;
+  padding:1rem; flex-wrap:wrap;
+}
+.tab-btn {
+  background:rgba(255,255,255,.3); border:2px solid rgba(255,255,255,.5);
+  border-radius:50px; padding:.5rem 1.2rem; color:#fff;
+  font-size:.95rem; font-weight:700; cursor:pointer; transition:all .2s;
+}
+.tab-btn.active {
+  background:#fff; color:#e65100; border-color:#fff;
+  box-shadow:0 4px 12px rgba(0,0,0,.15);
+}
+
+.lesson-panel { display:none; }
+.lesson-panel.active { display:block; }
+
+.lesson-card {
+  background:#fff; border-radius:24px; margin:0 1rem 1.5rem;
+  padding:1.5rem; box-shadow:0 6px 24px rgba(0,0,0,.12);
+  max-width:700px; margin-left:auto; margin-right:auto;
+}
+
+.step-dots { display:flex; gap:8px; margin-bottom:1.2rem; }
+.step-dot { width:12px; height:12px; border-radius:50%; background:#ddd; transition:background .3s; }
+.step-dot.active { background:#f7971e; }
+.step-dot.done   { background:#00c853; }
+
+.t-step { display:none; }
+.t-step.active { display:block; animation:fadeSlide .4s ease; }
+@keyframes fadeSlide {
+  from { opacity:0; transform:translateX(20px); }
+  to   { opacity:1; transform:translateX(0); }
+}
+
+.step-nav { display:flex; gap:.8rem; margin-top:1.2rem; flex-wrap:wrap; }
+.btn-prev { background:#f0f0f0; border:none; border-radius:50px;
+  padding:.5rem 1.2rem; font-size:.95rem; cursor:pointer; color:#666; }
+.btn-next {
+  background:linear-gradient(135deg,#f7ce68,#fbab7e);
+  border:none; border-radius:50px; padding:.5rem 1.4rem;
+  font-size:.95rem; font-weight:700; color:#333; cursor:pointer;
+  transition:transform .2s; box-shadow:0 3px 10px rgba(247,206,104,.5);
+}
+.btn-next:hover { transform:scale(1.05); }
+
+h2.lesson-title { font-size:1.3rem; color:#333; margin-bottom:.8rem; }
+.story-box {
+  background:linear-gradient(135deg,#fff8e1,#ffe0b2);
+  border-radius:16px; padding:1rem 1.2rem; margin:.8rem 0;
+  border-left:4px solid #f9a825; font-size:1rem; line-height:1.6;
+}
+.story-box .bird { font-size:1.8rem; }
+.highlight { color:#e65100; font-weight:800; font-size:1.15em; }
+
+/* 韦恩图 */
+.venn-wrap {
+  position:relative; width:340px; height:200px;
+  margin:1rem auto;
+}
+.venn-circle {
+  position:absolute; border-radius:50%;
+  width:180px; height:180px; top:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:.85rem; font-weight:700;
+}
+.venn-left {
+  left:0; background:rgba(79,172,254,.35);
+  border:3px solid #4facfe;
+}
+.venn-right {
+  right:0; background:rgba(249,83,198,.35);
+  border:3px solid #f953c6;
+}
+.venn-label {
+  position:absolute; font-size:.8rem; font-weight:800; color:#333;
+}
+.venn-label.left  { left:10px; top:50%; transform:translateY(-50%); }
+.venn-label.right { right:10px; top:50%; transform:translateY(-50%); }
+
+/* 集合成员图标 */
+.member-tag {
+  display:inline-block; background:rgba(255,255,255,.8);
+  border-radius:50px; padding:.2rem .6rem;
+  font-size:.8rem; font-weight:700; margin:.15rem;
+  box-shadow:0 1px 4px rgba(0,0,0,.15);
+}
+
+/* 拖拽演示（点击版） */
+.set-demo {
+  display:flex; gap:1rem; flex-wrap:wrap; margin:1rem 0;
+}
+.set-box {
+  flex:1; min-width:120px; border-radius:16px; padding:.8rem;
+  min-height:100px; border:3px dashed #ccc;
+  display:flex; flex-wrap:wrap; align-content:flex-start; gap:.3rem;
+}
+.set-a { background:#e3f2fd; border-color:#4facfe; }
+.set-b { background:#fce4ec; border-color:#f953c6; }
+.set-ab { background:#e8f5e9; border-color:#43a047; }
+.set-label { font-size:.8rem; font-weight:800; color:#555; margin-bottom:.3rem; width:100%; }
+
+.draggable-item {
+  display:inline-block; background:#fff; border:2px solid #ddd;
+  border-radius:50px; padding:.3rem .7rem; font-size:.9rem;
+  cursor:pointer; user-select:none; transition:all .2s;
+}
+.draggable-item:hover { transform:scale(1.1); box-shadow:0 2px 8px rgba(0,0,0,.2); }
+.draggable-item.placed-a { background:#e3f2fd; border-color:#4facfe; }
+.draggable-item.placed-b { background:#fce4ec; border-color:#f953c6; }
+.draggable-item.placed-ab { background:#e8f5e9; border-color:#43a047; }
+
+/* 集合计算 */
+.set-calc-box {
+  background:#fff8e1; border-radius:16px; padding:1.2rem;
+  margin:.8rem 0; border:2px solid #f9a825;
+}
+.set-formula {
+  font-size:1.2rem; font-weight:800; color:#e65100;
+  text-align:center; margin:.5rem 0;
+}
+
+/* 交互式韦恩图 */
+.interactive-venn {
+  position:relative; margin:1rem auto;
+}
+.i-circle {
+  position:absolute; border-radius:50%;
+  border:3px solid; display:flex; align-items:center;
+  justify-content:center; flex-wrap:wrap; gap:3px;
+  padding:8px; box-sizing:border-box;
+}
+
+/* quiz */
+.quiz-section { display:none; margin-top:1.2rem; }
+.quiz-section.show { display:block; }
+.quiz-title { font-size:1.05rem; font-weight:800; color:#333; margin-bottom:1rem;
+  padding:.6rem 1rem; background:#f8f9fa; border-radius:12px; }
+.q-block { margin-bottom:1.4rem; }
+.q-text { font-size:1rem; font-weight:600; color:#333; margin-bottom:.6rem; }
+.opts { display:flex; gap:.6rem; flex-wrap:wrap; }
+.opt-btn {
+  background:#f0f0f0; border:2px solid #ddd; border-radius:50px;
+  padding:.5rem 1.1rem; font-size:.95rem; cursor:pointer; transition:all .2s; font-weight:600;
+}
+.opt-btn:hover:not([disabled]) { background:#fff8e1; border-color:#f9a825; }
+.opt-btn.correct { background:#d4edda; border-color:#28a745; color:#155724; }
+.opt-btn.wrong   { background:#f8d7da; border-color:#dc3545; color:#721c24; }
+.feedback { margin-top:.5rem; font-size:.9rem; font-weight:700; min-height:1.2em; }
+.feedback.ok  { color:#28a745; }
+.feedback.err { color:#dc3545; }
+.hint-btn {
+  background:none; border:1.5px dashed #aaa; border-radius:50px;
+  padding:.3rem .8rem; font-size:.82rem; color:#888; cursor:pointer; margin-top:.4rem;
+}
+.hint-btn:hover { border-color:#f9a825; color:#f9a825; }
+.hint-box { display:none; background:#fff8e1; border-radius:10px;
+  padding:.6rem 1rem; margin-top:.5rem; font-size:.88rem;
+  color:#5d4037; border-left:3px solid #f9a825; }
+.hint-box.show { display:block; }
+
+.done-card { display:none; text-align:center;
+  background:linear-gradient(135deg,#fff8e1,#ffe0b2);
+  border-radius:20px; padding:2rem; margin-top:1rem; }
+.done-card.show { display:block; animation:popIn .5s ease; }
+@keyframes popIn {
+  0% { transform:scale(0.7); opacity:0; }
+  100% { transform:scale(1); opacity:1; }
+}
+.done-star { font-size:3rem; }
+.done-card h3 { font-size:1.4rem; color:#e65100; margin:.5rem 0; }
+.done-card p  { color:#555; margin-bottom:1rem; }
+.to-reward-btn {
+  display:inline-block; background:linear-gradient(135deg,#f7971e,#ffd200);
+  border:none; border-radius:50px; padding:.6rem 1.5rem;
+  font-size:1rem; font-weight:800; color:#333; cursor:pointer;
+  text-decoration:none; box-shadow:0 4px 12px rgba(247,151,30,.4); transition:transform .2s;
+}
+.to-reward-btn:hover { transform:scale(1.05); }
+.fly-star { position:fixed; pointer-events:none; z-index:999;
+  font-size:1.8rem; animation:flyStar 1s ease-out forwards; }
+@keyframes flyStar {
+  0%   { opacity:1; transform:translate(-50%,-50%) scale(1); }
+  100% { opacity:0; transform:translate(-50%,-200%) scale(1.5); }
+}
+
+/* 大结局庆祝 */
+.celebration {
+  display:none; text-align:center; padding:2rem;
+  background:linear-gradient(135deg,#fff8e1,#ffe0b2);
+  border-radius:20px; margin-top:1rem;
+}
+.celebration.show { display:block; animation:popIn .6s ease; }
+.celebration h2 { color:#e65100; font-size:1.6rem; margin:.5rem 0; }
+.celebration p { color:#555; margin:.3rem 0; }
+.confetti-emoji { font-size:2.5rem; display:block; margin-bottom:.5rem; letter-spacing:.3rem; }
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html" class="back-btn">← 返回目录</a>
+  <h1>🔵 第六单元 · 数学广角·集合</h1>
+  <p>认识集合，找出共同喜欢的东西</p>
+  <div class="star-bar">⭐ <span id="starCount">0</span> 颗星</div>
+</header>
+
+<div class="lesson-tabs">
+  <button class="tab-btn active" onclick="switchLesson(1)">🔵 课时1·认识集合</button>
+  <button class="tab-btn"        onclick="switchLesson(2)">🔗 课时2·集合的计算</button>
+</div>
+
+<!-- ======= 课时1：认识集合 ======= -->
+<div class="lesson-panel active" id="lp1">
+  <div class="lesson-card">
+    <div class="step-dots" id="dots1"></div>
+
+    <!-- step 1 -->
+    <div class="t-step active" id="l1s0">
+      <h2 class="lesson-title">🔵 集合是什么？</h2>
+      <div class="story-box">
+        <span class="bird">🐦</span>
+        "班上同学做调查：喜欢<b>足球</b>的同学有哪些？喜欢<b>篮球</b>的同学有哪些？有的同学两样都喜欢！我们用一个特殊的图来表示——<b>韦恩图</b>！"
+      </div>
+      <!-- 韦恩图 -->
+      <div style="position:relative; width:min(340px,100%); height:200px; margin:1rem auto;">
+        <svg width="100%" height="200" viewBox="0 0 340 200">
+          <!-- 左圆：足球 -->
+          <circle cx="130" cy="100" r="90" fill="rgba(79,172,254,0.3)" stroke="#4facfe" stroke-width="3"/>
+          <!-- 右圆：篮球 -->
+          <circle cx="210" cy="100" r="90" fill="rgba(249,83,198,0.3)" stroke="#f953c6" stroke-width="3"/>
+          <!-- 左区标签 -->
+          <text x="70" y="105" text-anchor="middle" font-size="13" font-weight="bold" fill="#1565c0">只喜欢足球</text>
+          <text x="70" y="122" text-anchor="middle" font-size="12" fill="#1565c0">小明 小刚</text>
+          <!-- 中间区域标签 -->
+          <text x="170" y="98" text-anchor="middle" font-size="12" font-weight="bold" fill="#333">两个都</text>
+          <text x="170" y="113" text-anchor="middle" font-size="12" font-weight="bold" fill="#333">喜欢</text>
+          <text x="170" y="130" text-anchor="middle" font-size="11" fill="#555">小红 小花</text>
+          <!-- 右区标签 -->
+          <text x="270" y="105" text-anchor="middle" font-size="13" font-weight="bold" fill="#880e4f">只喜欢篮球</text>
+          <text x="270" y="122" text-anchor="middle" font-size="12" fill="#880e4f">小李 小强</text>
+          <!-- 标题 -->
+          <text x="60" y="25" font-size="14" font-weight="bold" fill="#4facfe">足球</text>
+          <text x="255" y="25" font-size="14" font-weight="bold" fill="#f953c6">篮球</text>
+        </svg>
+      </div>
+      <div style="background:#fff8e1; border-radius:14px; padding:.8rem 1rem; margin:.8rem 0; font-size:.9rem; color:#5d4037;">
+        <b>韦恩图的三个区域：</b><br>
+        🔵 左边：<b>只喜欢足球</b>的同学<br>
+        🌸 右边：<b>只喜欢篮球</b>的同学<br>
+        💚 中间：<b>两样都喜欢</b>的同学（这叫"重复"部分）
+      </div>
+      <div class="step-nav">
+        <button class="btn-next" onclick="nextOrQuiz(1)">下一步 →</button>
+      </div>
+    </div>
+
+    <!-- step 2 -->
+    <div class="t-step" id="l1s1">
+      <h2 class="lesson-title">🎮 自己来分类！</h2>
+      <div class="story-box">
+        <span class="bird">🐦</span>
+        "点击下面的同学名字，把他们分到正确的位置！看：有的同学两样都喜欢哦！"
+      </div>
+      <p style="font-size:.85rem; color:#666; margin-bottom:.5rem;">数据：喜欢数学的：小明、小红、小丽、小亮；喜欢语文的：小红、小花、小强、小丽</p>
+      <div class="set-demo">
+        <div class="set-box set-a" id="setA">
+          <div class="set-label">🔵 只喜欢数学</div>
+        </div>
+        <div class="set-box set-ab" id="setAB">
+          <div class="set-label">💚 两样都喜欢</div>
+        </div>
+        <div class="set-box set-b" id="setB">
+          <div class="set-label">🌸 只喜欢语文</div>
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:.5rem; margin:.8rem 0;" id="memberPool">
+        <div class="draggable-item" data-math="1" data-chi="0" onclick="placeItem(this)">小明</div>
+        <div class="draggable-item" data-math="1" data-chi="1" onclick="placeItem(this)">小红</div>
+        <div class="draggable-item" data-math="1" data-chi="1" onclick="placeItem(this)">小丽</div>
+        <div class="draggable-item" data-math="1" data-chi="0" onclick="placeItem(this)">小亮</div>
+        <div class="draggable-item" data-math="0" data-chi="1" onclick="placeItem(this)">小花</div>
+        <div class="draggable-item" data-math="0" data-chi="1" onclick="placeItem(this)">小强</div>
+      </div>
+      <div id="sortResult" style="font-size:.9rem; color:#4caf50; font-weight:700; min-height:1.4em;"></div>
+      <div class="step-nav">
+        <button class="btn-prev" onclick="prevStep(1)">← 上一步</button>
+        <button class="btn-next" onclick="nextOrQuiz(1)">开始练习 ✏️</button>
+      </div>
+    </div>
+
+    <div class="quiz-section" id="quiz1">
+      <div class="quiz-title">✏️ 集合知识测试</div>
+      <div id="q1Container"></div>
+      <div class="done-card" id="done1">
+        <div class="done-star">⭐⭐⭐</div>
+        <h3>集合高手！太棒了！</h3>
+        <p>集合认识掌握 ✅</p>
+        <a href="rewards.html" class="to-reward-btn">🏆 去兑换奖励</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= 课时2：集合的计算 ======= -->
+<div class="lesson-panel" id="lp2">
+  <div class="lesson-card">
+    <div class="step-dots" id="dots2"></div>
+
+    <!-- step 1 -->
+    <div class="t-step active" id="l2s0">
+      <h2 class="lesson-title">🔗 用集合解决重复问题</h2>
+      <div class="story-box">
+        <span class="bird">🐦</span>
+        "班上有30个同学，喜欢足球的有18人，喜欢篮球的有16人，两样都喜欢的有8人。一共有多少人参加了调查？"
+      </div>
+      <svg width="100%" height="180" viewBox="0 0 340 180">
+        <circle cx="130" cy="90" r="80" fill="rgba(79,172,254,0.3)" stroke="#4facfe" stroke-width="3"/>
+        <circle cx="210" cy="90" r="80" fill="rgba(249,83,198,0.3)" stroke="#f953c6" stroke-width="3"/>
+        <text x="78" y="88" text-anchor="middle" font-size="14" font-weight="bold" fill="#1565c0">足球</text>
+        <text x="78" y="104" text-anchor="middle" font-size="13" fill="#1565c0">18人</text>
+        <text x="170" y="85" text-anchor="middle" font-size="12" font-weight="bold" fill="#333">都喜欢</text>
+        <text x="170" y="100" text-anchor="middle" font-size="13" font-weight="bold" fill="#333">8人</text>
+        <text x="263" y="88" text-anchor="middle" font-size="14" font-weight="bold" fill="#880e4f">篮球</text>
+        <text x="263" y="104" text-anchor="middle" font-size="13" fill="#880e4f">16人</text>
+      </svg>
+      <div class="set-calc-box">
+        <p style="font-size:.9rem;color:#5d4037;margin-bottom:.5rem;">🤔 如果直接加：18 + 16 = 34，但实际只有30人，为什么？</p>
+        <div class="set-formula">因为"两样都喜欢的8人"被加了两次！</div>
+        <p style="font-size:.9rem; color:#5d4037; margin-top:.5rem;">
+          正确算法：18 + 16 - 8 = <b class="highlight">26</b>人
+        </p>
+      </div>
+      <div class="step-nav">
+        <button class="btn-next" onclick="nextOrQuiz(2)">下一步 →</button>
+      </div>
+    </div>
+
+    <!-- step 2 -->
+    <div class="t-step" id="l2s1">
+      <h2 class="lesson-title">📐 集合公式</h2>
+      <div style="background:linear-gradient(135deg,#fff8e1,#ffe0b2); border-radius:20px; padding:1.5rem; margin:.8rem 0; text-align:center; border:2px solid #f9a825;">
+        <div style="font-size:1.1rem; color:#5d4037; margin-bottom:.8rem;">总人数的计算公式：</div>
+        <div class="set-formula" style="font-size:1.3rem;">
+          总数 = A的人数 + B的人数 - 两个都有的人数
+        </div>
+        <div style="font-size:.9rem; color:#5d4037; margin-top:.8rem;">
+          例题：<br>
+          参加比赛的共有25人，参加数学比赛15人，参加语文比赛14人，两样都参加的有4人。<br>
+          验证：15 + 14 - 4 = <b>25</b> ✅
+        </div>
+      </div>
+      <!-- 可视化辅助 -->
+      <div style="background:#f5f5f5; border-radius:14px; padding:1rem; margin:.8rem 0;">
+        <p style="font-size:.85rem; color:#666; margin-bottom:.6rem;">用格子来理解（每格代表一人）：</p>
+        <div style="display:flex; gap:.3rem; align-items:center; flex-wrap:wrap; font-size:.8rem; color:#555;">
+          <div style="display:flex; gap:2px;">
+            <div style="width:12px;height:12px;background:#4facfe;border-radius:2px;"></div>
+            <div style="width:12px;height:12px;background:#4facfe;border-radius:2px;"></div>
+            <div style="width:12px;height:12px;background:#4facfe;border-radius:2px;"></div>
+          </div>
+          <span>足球(仅)=11</span>
+          <div style="display:flex; gap:2px;">
+            <div style="width:12px;height:12px;background:#66bb6a;border-radius:2px;"></div>
+            <div style="width:12px;height:12px;background:#66bb6a;border-radius:2px;"></div>
+          </div>
+          <span>都喜欢=4</span>
+          <div style="display:flex; gap:2px;">
+            <div style="width:12px;height:12px;background:#f953c6;border-radius:2px;"></div>
+            <div style="width:12px;height:12px;background:#f953c6;border-radius:2px;"></div>
+            <div style="width:12px;height:12px;background:#f953c6;border-radius:2px;"></div>
+          </div>
+          <span>篮球(仅)=10</span>
+        </div>
+        <p style="font-size:.8rem; color:#888; margin-top:.4rem;">11 + 4 + 10 = 25人（不重复）</p>
+      </div>
+      <div class="step-nav">
+        <button class="btn-prev" onclick="prevStep(2)">← 上一步</button>
+        <button class="btn-next" onclick="nextOrQuiz(2)">开始练习 ✏️</button>
+      </div>
+    </div>
+
+    <div class="quiz-section" id="quiz2">
+      <div class="quiz-title">✏️ 集合计算练习</div>
+      <div id="q2Container"></div>
+      <div class="done-card" id="done2">
+        <div class="done-star">⭐⭐⭐</div>
+        <h3>数学广角全部完成！🎉</h3>
+        <p>集合问题掌握 ✅</p>
+        <a href="rewards.html" class="to-reward-btn">🏆 去兑换奖励</a>
+      </div>
+      <!-- 大结局 -->
+      <div class="celebration" id="finalCelebration">
+        <span class="confetti-emoji">🎉🌟🏆✨🎊</span>
+        <h2>🎓 恭喜你完成所有课程！</h2>
+        <p>三年级数学上册全部学完了，你太厉害了！</p>
+        <p>⭐ 你一共获得了 <b id="finalStars">0</b> 颗星！</p>
+        <a href="rewards.html" class="to-reward-btn" style="margin-top:1rem; display:inline-block;">🏆 去看看你的奖励！</a>
+        <a href="index.html" class="to-reward-btn" style="margin-top:.5rem; display:inline-block; background:linear-gradient(135deg,#4facfe,#00f2fe); color:#fff;">🏠 回到首页</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// 星星
+const starEl = document.getElementById('starCount');
+let totalStars = parseInt(localStorage.getItem('mq_stars') || 0);
+starEl.textContent = totalStars;
+function earnStar(n=1) {
+  totalStars += n;
+  localStorage.setItem('mq_stars', totalStars);
+  starEl.textContent = totalStars;
+  const fly = document.createElement('div');
+  fly.className = 'fly-star'; fly.textContent = '⭐';
+  fly.style.cssText = `left:50%;top:60%;`;
+  document.body.appendChild(fly);
+  setTimeout(() => fly.remove(), 1000);
+  window.playStar?.();
+}
+
+// 课时切换
+function switchLesson(n) {
+  document.querySelectorAll('.lesson-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('lp'+n).classList.add('active');
+  document.querySelectorAll('.tab-btn')[n-1].classList.add('active');
+}
+
+// 步骤系统
+const lessonMaxStep = {1:2, 2:2};
+const lessonCurStep = {1:0, 2:0};
+
+function initDots(lesson) {
+  const container = document.getElementById('dots'+lesson);
+  if (!container || container.childElementCount > 0) return;
+  for (let i = 0; i < lessonMaxStep[lesson]; i++) {
+    const d = document.createElement('div');
+    d.className = 'step-dot' + (i===0?' active':'');
+    container.appendChild(d);
+  }
+}
+[1,2].forEach(initDots);
+
+function updateDots(lesson) {
+  const dots = document.querySelectorAll('#dots'+lesson+' .step-dot');
+  dots.forEach((d, i) => {
+    d.className = 'step-dot' + (i < lessonCurStep[lesson] ? ' done' : i === lessonCurStep[lesson] ? ' active' : '');
+  });
+}
+
+function goToStep(lesson, n) {
+  document.querySelectorAll(`#lp${lesson} .t-step`).forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(`l${lesson}s${n}`);
+  if (el) el.classList.add('active');
+  lessonCurStep[lesson] = n;
+  updateDots(lesson);
+}
+
+function nextOrQuiz(lesson) {
+  const next = lessonCurStep[lesson] + 1;
+  if (next < lessonMaxStep[lesson]) {
+    goToStep(lesson, next);
+  } else {
+    document.querySelectorAll(`#lp${lesson} .t-step`).forEach(s => s.classList.remove('active'));
+    document.getElementById('quiz'+lesson).classList.add('show');
+    initQuiz(lesson);
+  }
+}
+
+function prevStep(lesson) {
+  if (lessonCurStep[lesson] > 0) goToStep(lesson, lessonCurStep[lesson] - 1);
+}
+
+// 分类互动
+let placedCount = 0;
+function placeItem(el) {
+  const isMath = el.dataset.math === '1';
+  const isChi  = el.dataset.chi  === '1';
+  if (isMath && isChi) {
+    el.classList.add('placed-ab');
+    document.getElementById('setAB').appendChild(el);
+  } else if (isMath) {
+    el.classList.add('placed-a');
+    document.getElementById('setA').appendChild(el);
+  } else {
+    el.classList.add('placed-b');
+    document.getElementById('setB').appendChild(el);
+  }
+  el.onclick = null;
+  placedCount++;
+  if (placedCount >= 6) {
+    document.getElementById('sortResult').textContent = '✅ 分类完成！数学：小明、小亮、小红、小丽；语文：小花、小强、小红、小丽；共同：小红、小丽';
+  }
+}
+
+// 题目库
+const QUIZZES = {
+  1: [
+    {
+      q:'同学们去春游，坐过缆车的有15人，坐过小火车的有12人，两样都坐过的有6人。请问，韦恩图中间"都坐过"的区域有几人？',
+      opts:['6人','21人','15人','12人'], a:'6人',
+      hint:'题目里已经说明了，两样都坐过的有6人，就是中间区域。'
+    },
+    {
+      q:'集合图中，A圈里有：苹果、梨、香蕉；B圈里有：梨、葡萄、橙子。两个圈都有的水果是？',
+      opts:['梨','苹果','葡萄','橙子'], a:'梨',
+      hint:'找出A和B两个圈中都出现的水果。'
+    },
+    {
+      q:'喜欢唱歌的有8人，喜欢跳舞的有7人，两样都喜欢的有3人。只喜欢唱歌（不喜欢跳舞）的有几人？',
+      opts:['5人','3人','8人','11人'], a:'5人',
+      hint:'只喜欢唱歌 = 喜欢唱歌的总数 - 两样都喜欢的 = 8 - 3 = ?'
+    },
+    {
+      q:'下列哪种情况是集合"重叠"的例子？',
+      opts:['同时会弹钢琴和拉小提琴的人','只会弹钢琴的人','不会任何乐器的人','只会拉小提琴的人'],
+      a:'同时会弹钢琴和拉小提琴的人',
+      hint:'集合重叠指的是同时属于两个集合的元素。'
+    },
+  ],
+  2: [
+    {
+      q:'参加数学兴趣班的有20人，参加语文兴趣班的有18人，两样都参加的有8人。一共参加兴趣班的有多少人？',
+      opts:['30人','38人','20人','10人'], a:'30人',
+      hint:'公式：20 + 18 - 8 = ?'
+    },
+    {
+      q:'全班36人，喜欢画画的24人，喜欢写字的20人，已知两样都喜欢的有（　）人',
+      opts:['8人','4人','10人','6人'], a:'8人',
+      hint:'公式：两样都喜欢 = A + B - 总人数 = 24 + 20 - 36 = ?'
+    },
+    {
+      q:'参加运动会的共28人，跑步15人，跳远16人，两样都参加的有3人。这道题用公式验证：15+16-3=？',
+      opts:['28人','32人','31人','25人'], a:'28人',
+      hint:'15 + 16 - 3 = ?，看是否等于28人'
+    },
+    {
+      q:'喜欢读书的有14人，喜欢下棋的有10人，只喜欢读书的有9人。两样都喜欢的有几人？',
+      opts:['5人','4人','6人','3人'], a:'5人',
+      hint:'只喜欢读书 = 喜欢读书 - 两样都喜欢，所以两样都喜欢 = 14 - 9 = ?'
+    },
+  ],
+};
+
+const lessonDone  = {1:false, 2:false};
+const lessonQIdx  = {1:0, 2:0};
+const PRAISES = ['真棒！⭐','太厉害了！🌟','答对了！🎉','你真聪明！💪','继续加油！✨'];
+
+function initQuiz(lesson) {
+  if (lessonDone[lesson]) return;
+  renderQ(lesson);
+}
+
+function renderQ(lesson) {
+  const qs = QUIZZES[lesson];
+  const idx = lessonQIdx[lesson];
+  if (idx >= qs.length) { finishQuiz(lesson); return; }
+  const q = qs[idx];
+  const container = document.getElementById('q'+lesson+'Container');
+  container.innerHTML = `
+    <div class="q-block">
+      <div class="q-text">第${idx+1}题：${q.q}</div>
+      <div class="opts">${q.opts.map(o=>`<button class="opt-btn" onclick="answer(this,${lesson},'${o}'==='${q.a}')">${o}</button>`).join('')}</div>
+      <div class="feedback" id="fb${lesson}"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 提示</button>
+      <div class="hint-box">${q.hint}</div>
+    </div>`;
+}
+
+function answer(btn, lesson, isCorrect) {
+  const fb = document.getElementById('fb'+lesson);
+  btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    fb.className = 'feedback ok';
+    fb.textContent = PRAISES[Math.floor(Math.random()*PRAISES.length)];
+    earnStar();
+    window.playCorrect?.();
+    lessonQIdx[lesson]++;
+    setTimeout(() => renderQ(lesson), 1300);
+  } else {
+    btn.classList.add('wrong');
+    fb.className = 'feedback err';
+    window.playWrong?.();
+    fb.textContent = '再想想哦！🤔';
+    const hint = btn.closest('.q-block').querySelector('.hint-box');
+    if (hint) hint.classList.add('show');
+    setTimeout(() => {
+      btn.classList.remove('wrong');
+      btn.disabled = false;
+      btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.disabled = false);
+      fb.textContent = '';
+    }, 1200);
+  }
+}
+
+function showHint(btn) {
+  btn.nextElementSibling.classList.toggle('show');
+}
+
+function finishQuiz(lesson) {
+  lessonDone[lesson] = true;
+  const saved = parseInt(localStorage.getItem('mq_ch6')||0);
+  if (lesson > saved) localStorage.setItem('mq_ch6', lesson);
+  document.getElementById('done'+lesson).classList.add('show');
+  window.playComplete?.();
+
+  // 最后一课完成 → 显示大结局
+  if (lesson === 2) {
+    setTimeout(() => {
+      const cel = document.getElementById('finalCelebration');
+      cel.classList.add('show');
+      document.getElementById('finalStars').textContent = localStorage.getItem('mq_stars') || 0;
+    }, 800);
+  }
+}
+</script>
+<script src="sound.js"></script>
+</body>
+</html>

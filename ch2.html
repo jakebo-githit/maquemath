@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>➕ 加法和减法 - 小麻雀数学</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'PingFang SC','Microsoft YaHei','Hiragino Sans GB',sans-serif;
+  background:linear-gradient(160deg,#11998e 0%,#38ef7d 100%);
+  min-height:100vh;
+}
+.page-header {
+  background:rgba(255,255,255,.18); backdrop-filter:blur(10px);
+  padding:.85rem 1.4rem; display:flex; align-items:center; gap:.8rem;
+  position:sticky; top:0; z-index:100;
+  border-bottom:1px solid rgba(255,255,255,.3);
+}
+.back-btn {
+  background:white; border:none; border-radius:50px;
+  padding:.38rem 1rem; font-size:.88rem; cursor:pointer;
+  text-decoration:none; color:#333; font-weight:700;
+  transition:transform .2s; white-space:nowrap;
+}
+.back-btn:hover { transform:scale(1.05); }
+.header-title { color:white; font-size:1.2rem; font-weight:800; text-shadow:1px 2px 4px rgba(0,0,0,.2); }
+.header-stars { margin-left:auto; color:white; font-weight:800; font-size:1.05rem; white-space:nowrap; }
+
+.lesson-nav {
+  display:flex; gap:.5rem; padding:.9rem 1.1rem;
+  justify-content:center; flex-wrap:wrap;
+}
+.lesson-btn {
+  background:rgba(255,255,255,.3); border:2px solid rgba(255,255,255,.5);
+  border-radius:50px; padding:.45rem 1rem;
+  color:white; font-size:.88rem; font-weight:700;
+  cursor:pointer; transition:all .2s; font-family:inherit;
+}
+.lesson-btn:hover,.lesson-btn.active {
+  background:white; color:#11998e;
+  box-shadow:0 4px 12px rgba(0,0,0,.15);
+}
+
+.lesson-area { max-width:740px; margin:0 auto; padding:0 1rem 5rem; }
+
+.lesson-card {
+  background:white; border-radius:24px; padding:1.8rem;
+  margin-top:1rem; box-shadow:0 6px 25px rgba(0,0,0,.13); display:none;
+}
+.lesson-card.active { display:block; animation:slideIn .35s ease-out; }
+@keyframes slideIn { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+/* ---- 分步 ---- */
+.t-step { display:none; animation:slideIn .3s ease-out; }
+.t-step.active { display:block; }
+
+.step-nav {
+  display:flex; align-items:center; gap:.7rem;
+  margin-top:1.4rem; justify-content:space-between;
+}
+.step-dots { display:flex; gap:5px; }
+.sdot { width:10px; height:10px; border-radius:50%; background:#e0e0e0; transition:all .25s; }
+.sdot.done    { background:#11998e; }
+.sdot.current { background:#11998e; transform:scale(1.35); box-shadow:0 0 6px rgba(17,153,142,.5); }
+
+.sn-btn {
+  background:linear-gradient(135deg,#11998e,#38ef7d);
+  border:none; border-radius:50px; padding:.55rem 1.3rem;
+  font-size:.95rem; font-weight:800; color:white; cursor:pointer;
+  box-shadow:0 3px 10px rgba(17,153,142,.4); transition:transform .2s; font-family:inherit;
+}
+.sn-btn:hover { transform:scale(1.04); }
+.sn-btn.prev-btn { background:rgba(0,0,0,.07); color:#666; box-shadow:none; }
+.sn-btn.prev-btn:hover { background:rgba(0,0,0,.12); }
+.sn-btn:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+
+/* ---- 内容 ---- */
+.story-box {
+  background:linear-gradient(135deg,#e8f8f0,#d4f5e6);
+  border:2px solid #38ef7d; border-radius:18px;
+  padding:1.3rem 1.4rem; margin:1rem 0; position:relative;
+}
+.story-box::before { content:'✨'; position:absolute; top:.6rem; right:.8rem; font-size:1.5rem; }
+.story-bird {
+  font-size:3.5rem; display:inline-block;
+  animation:birdBounce 1.8s ease-in-out infinite; margin-bottom:.5rem;
+}
+@keyframes birdBounce { 0%,100%{transform:rotate(-8deg) scale(1)} 50%{transform:rotate(8deg) scale(1.08)} }
+.story-text { font-size:1.05rem; line-height:1.75; color:#2d6a4f; }
+
+.info-block {
+  background:#e8f8f0; border-left:5px solid #11998e;
+  border-radius:12px; padding:1rem 1.2rem; margin:1rem 0;
+  font-size:1.05rem; line-height:1.75; color:#2d6a4f;
+}
+
+.big-formula {
+  text-align:center; font-size:1.5rem; font-weight:900;
+  color:#11998e; margin:1.2rem 0;
+  animation:pulseFormula 2.5s ease-in-out infinite;
+}
+@keyframes pulseFormula { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+
+/* ---- 数块可视化 ---- */
+.blocks-row { display:flex; gap:.5rem; flex-wrap:wrap; justify-content:center; margin:.8rem 0; }
+.block-100 {
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  color:white; border-radius:10px;
+  width:60px; height:60px; display:flex; align-items:center; justify-content:center;
+  font-size:.75rem; font-weight:800; text-align:center; line-height:1.2;
+  box-shadow:0 3px 8px rgba(102,126,234,.4);
+  animation:blockPop .4s ease-out both;
+}
+.block-10 {
+  background:linear-gradient(135deg,#f7971e,#ffd200);
+  color:#333; border-radius:6px;
+  width:22px; height:55px; display:flex; align-items:center; justify-content:center;
+  font-size:.65rem; font-weight:800; writing-mode:vertical-rl;
+  box-shadow:0 2px 6px rgba(247,151,30,.4);
+  animation:blockPop .4s ease-out both;
+}
+@keyframes blockPop { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
+
+/* ---- 动画竖式 ---- */
+.v-calc {
+  display:inline-block; background:#f8f8f8; border-radius:18px;
+  padding:1.2rem 2rem; margin:1rem auto;
+  font-size:1.7rem; font-weight:800;
+  font-variant-numeric:tabular-nums; border:2px solid #e0e0e0;
+  text-align:right; line-height:1.7;
+}
+.v-calc .oper-row { display:flex; justify-content:space-between; border-top:3px solid #333; padding-top:.3rem; }
+.v-calc .result { color:#11998e; }
+.v-carry { font-size:.95rem; color:#f7971e; text-align:left; min-height:1.2rem; }
+.calc-wrap { text-align:center; }
+
+/* 逐步揭示按钮 */
+.reveal-btn {
+  background:linear-gradient(135deg,#11998e,#38ef7d);
+  border:none; border-radius:50px; padding:.5rem 1.3rem;
+  font-size:.95rem; font-weight:800; color:white; cursor:pointer;
+  margin:.8rem auto; display:block; transition:transform .2s; font-family:inherit;
+  box-shadow:0 3px 10px rgba(17,153,142,.3);
+}
+.reveal-btn:hover { transform:scale(1.04); }
+
+/* 步骤展示 */
+.steps { background:#f0fdf5; border-radius:14px; padding:1.1rem; margin:1rem 0; }
+.step-row { display:flex; align-items:flex-start; gap:.7rem; margin:.55rem 0; font-size:1rem; line-height:1.5; }
+.step-num {
+  background:#11998e; color:white; border-radius:50%;
+  width:26px; height:26px; display:flex; align-items:center; justify-content:center;
+  font-size:.83rem; font-weight:800; flex-shrink:0; margin-top:.1rem;
+}
+.step-row.hidden { display:none; }
+.step-row.reveal { display:flex; animation:slideIn .3s ease-out; }
+
+/* ---- 估算数轴互动 ---- */
+.est-line-wrap {
+  background:#f0fdf5; border-radius:16px; padding:1.3rem; margin:1rem 0;
+}
+.est-question { font-size:1.1rem; font-weight:700; color:#333; margin-bottom:.8rem; text-align:center; }
+.est-line {
+  position:relative; height:60px; margin:.5rem 0;
+  user-select:none;
+}
+.est-bar {
+  position:absolute; top:26px; left:5%; right:5%;
+  height:6px; background:linear-gradient(90deg,#11998e,#38ef7d); border-radius:3px;
+}
+.est-tick {
+  position:absolute; top:12px;
+  display:flex; flex-direction:column; align-items:center;
+}
+.est-tick .vline { width:2px; height:18px; }
+.est-tick .lbl   { font-size:.78rem; font-weight:700; margin-top:2px; white-space:nowrap; }
+.est-tick.active .vline { background:#f7971e!important; }
+.est-tick.active .lbl   { color:#f7971e; }
+.est-options { display:grid; grid-template-columns:repeat(4,1fr); gap:.4rem; margin-top:.8rem; }
+.est-opt {
+  background:white; border:2px solid #d0d0d0; border-radius:10px;
+  padding:.5rem; text-align:center; cursor:pointer; font-size:1rem; font-weight:700;
+  transition:all .2s; font-family:inherit; color:#333;
+}
+.est-opt:hover { border-color:#11998e; background:#e8f8f0; transform:scale(1.04); }
+.est-opt.correct { background:#d4edda; border-color:#28a745; color:#155724; }
+.est-opt.wrong   { background:#f8d7da; border-color:#dc3545; color:#721c24; }
+
+/* ---- 练习 ---- */
+.quiz-section { margin-top:1.6rem; border-top:2px dashed #a8e6cf; padding-top:1.3rem; }
+.quiz-title    { font-size:1.1rem; font-weight:800; color:#555; margin-bottom:.5rem; }
+.quiz-progress { font-size:.85rem; color:#aaa; margin-bottom:.7rem; }
+
+.question { background:#f8f8f8; border-radius:16px; padding:1.2rem; margin:.8rem 0; display:none; }
+.question.show { display:block; animation:slideIn .3s ease-out; }
+.q-text { font-size:1.08rem; font-weight:700; color:#333; margin-bottom:.7rem; }
+.q-sub  { font-size:.85rem; color:#888; margin-bottom:.5rem; font-style:italic; }
+
+.options { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
+.opt-btn {
+  background:white; border:2.5px solid #e0e0e0; border-radius:12px;
+  padding:.62rem .8rem; font-size:.98rem; cursor:pointer;
+  transition:all .2s; font-weight:600; color:#444; font-family:inherit;
+}
+.opt-btn:hover:not(:disabled) { border-color:#11998e; background:#e8f8f0; transform:scale(1.02); }
+.opt-btn.correct { background:#d4edda; border-color:#28a745; color:#155724; animation:correctPop .3s; }
+.opt-btn.wrong   { background:#f8d7da; border-color:#dc3545; color:#721c24; animation:wrongShake .3s; }
+@keyframes correctPop  { 0%{transform:scale(.95)} 60%{transform:scale(1.06)} 100%{transform:scale(1)} }
+@keyframes wrongShake  { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+.feedback  { margin-top:.7rem; font-size:1rem; font-weight:700; min-height:1.3rem; text-align:center; }
+.feedback.ok  { color:#28a745; }
+.feedback.err { color:#dc3545; }
+.hint-btn  { display:none; margin-top:.5rem; background:transparent; border:1.5px dashed #ccc; border-radius:50px; padding:.3rem .9rem; font-size:.85rem; color:#999; cursor:pointer; font-family:inherit; transition:all .2s; }
+.hint-btn.show { display:inline-block; }
+.hint-btn:hover { border-color:#11998e; color:#11998e; }
+.hint-box  { display:none; background:#e8f8f0; border:1.5px dashed #11998e; border-radius:10px; padding:.6rem .9rem; margin-top:.4rem; font-size:.9rem; color:#2d6a4f; }
+.hint-box.show { display:block; animation:slideIn .2s ease-out; }
+
+.completion { display:none; text-align:center; padding:1.8rem; animation:popIn .5s ease-out; }
+.completion.show { display:block; }
+@keyframes popIn { from{transform:scale(.6);opacity:0} to{transform:scale(1);opacity:1} }
+.completion-stars { font-size:3rem; margin-bottom:.6rem; }
+.completion h3 { font-size:1.4rem; font-weight:800; color:#333; }
+.completion p  { color:#777; margin:.5rem 0 1.2rem; font-size:1rem; }
+.next-btn {
+  background:linear-gradient(135deg,#11998e,#38ef7d);
+  border:none; border-radius:50px; padding:.75rem 2rem;
+  font-size:1.05rem; font-weight:800; color:white; cursor:pointer;
+  box-shadow:0 4px 15px rgba(17,153,142,.4); transition:transform .2s; font-family:inherit;
+}
+.next-btn:hover { transform:scale(1.05); }
+
+@keyframes flystar { 0%{opacity:1;transform:scale(1)} 100%{opacity:0;transform:translateY(-70px) scale(2.2)} }
+.confetti-piece {
+  position:fixed; pointer-events:none; z-index:999;
+  animation:cfFall linear forwards;
+}
+@keyframes cfFall { 0%{transform:translateY(-20px) rotate(0);opacity:1} 100%{transform:translateY(100vh) rotate(720deg);opacity:0} }
+
+/* 进位提示 */
+.carry-hint {
+  background:linear-gradient(135deg,#ffecd2,#fcb69f);
+  border-radius:12px; padding:.9rem 1.2rem; margin:1rem 0;
+  font-size:1rem; line-height:1.6; color:#7b3a2a;
+}
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <a href="index.html" class="back-btn">← 返回</a>
+  <span class="header-title">➕ 第二单元 · 加法和减法</span>
+  <span class="header-stars">⭐ <span id="starCount">0</span></span>
+</header>
+
+<nav class="lesson-nav">
+  <button class="lesson-btn active" onclick="showLesson(1)">第一课 · 口算加减法</button>
+  <button class="lesson-btn"        onclick="showLesson(2)">第二课 · 笔算加减法</button>
+  <button class="lesson-btn"        onclick="showLesson(3)">第三课 · 估算</button>
+</nav>
+
+<div class="lesson-area">
+
+<!-- ================================================================ -->
+<!--  第一课：口算加减法（3步）                                        -->
+<!-- ================================================================ -->
+<div class="lesson-card active" id="lesson1">
+  <div style="display:flex;gap:6px;margin-bottom:1rem" id="navDots1"></div>
+
+  <!-- Step 0: 故事引入 -->
+  <div class="t-step active" id="L1S0">
+    <div class="story-box">
+      <div class="story-bird">🐦</div>
+      <div class="story-text">
+        叽叽的妈妈买了一些苹果：<br>
+        <strong>第一袋 320 个，第二袋 150 个。</strong><br><br>
+        「叽叽，一共有多少个苹果啊？」<br>
+        叽叽想：<em>先算整百，再算整十……</em>
+      </div>
+    </div>
+    <div class="info-block">
+      🔑 <strong>口算技巧：整百和整十分开算！</strong><br>
+      把数分成 <strong>整百数</strong> + <strong>整十数</strong>，分别计算再合并！
+    </div>
+  </div>
+
+  <!-- Step 1: 方法讲解 + 数块可视化 -->
+  <div class="t-step" id="L1S1">
+    <div class="big-formula">把整百和整十分开算 ✂️</div>
+
+    <div style="text-align:center;margin:.5rem 0">
+      <p style="font-size:.9rem;color:#888;margin-bottom:.5rem">320 = 3个百 + 2个十</p>
+      <div class="blocks-row" id="blocksA"></div>
+      <p style="font-size:.9rem;color:#888;margin:.5rem 0">150 = 1个百 + 5个十</p>
+      <div class="blocks-row" id="blocksB"></div>
+    </div>
+
+    <div class="steps" id="calcSteps1">
+      <div class="step-row hidden" id="cs1r0">
+        <div class="step-num">1</div>
+        <div>百位相加：<strong>3 百 + 1 百 = 4 百</strong>（400）</div>
+      </div>
+      <div class="step-row hidden" id="cs1r1">
+        <div class="step-num">2</div>
+        <div>十位相加：<strong>2 十 + 5 十 = 7 十</strong>（70）</div>
+      </div>
+      <div class="step-row hidden" id="cs1r2">
+        <div class="step-num" style="background:#38ef7d;color:#333">✓</div>
+        <div>合并：400 + 70 = <strong style="color:#11998e;font-size:1.15rem">470</strong> ✅</div>
+      </div>
+    </div>
+    <button class="reveal-btn" id="revealBtn1" onclick="revealStep(1)">▶ 一步一步看！</button>
+
+    <div class="info-block" style="margin-top:1rem">
+      🌰 <strong>减法同理：570 − 230 = ?</strong><br>
+      ① 百位：5百 − 2百 = 3百（300）<br>
+      ② 十位：7十 − 3十 = 4十（40）<br>
+      ③ 合并：300 + 40 = <strong>340</strong> ✅
+    </div>
+  </div>
+
+  <!-- Step 2: 互动练习（口算闯关） -->
+  <div class="t-step" id="L1S2">
+    <div class="info-block" style="text-align:center;font-size:1.05rem">
+      🎮 <strong>口算闯关！</strong>快速心算，越快越厉害！
+    </div>
+    <div id="oralQuizArea">
+      <div id="oralQuestion" style="font-size:1.6rem;font-weight:900;color:#11998e;text-align:center;margin:1rem 0"></div>
+      <div class="est-options" id="oralOpts" style="max-width:400px;margin:0 auto"></div>
+      <div id="oralFb" style="text-align:center;font-weight:700;min-height:1.3rem;margin-top:.6rem;font-size:1rem"></div>
+    </div>
+    <div id="oralDone" style="display:none;background:#e8f8f0;border-radius:14px;padding:1rem;text-align:center;margin:.8rem 0">
+      <p style="font-size:1.2rem;font-weight:800;color:#11998e">🎉 口算闯关成功！准备正式练习！</p>
+    </div>
+  </div>
+
+  <div class="step-nav" id="nav1">
+    <button class="sn-btn prev-btn" id="prev1" onclick="prevStep(1)" disabled>← 上一步</button>
+    <div class="step-dots" id="navDots1"></div>
+    <button class="sn-btn" id="next1" onclick="nextOrQuiz(1)">下一步 →</button>
+  </div>
+
+  <div class="quiz-section" id="quiz1" style="display:none">
+    <div class="quiz-title">✏️ 练一练！（5道题）</div>
+    <div class="quiz-progress" id="qp1">已答 0 / 5 题</div>
+
+    <div class="question show" data-idx="0">
+      <div class="q-text">210 + 130 = ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,1,false)">230</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">310</button>
+        <button class="opt-btn" onclick="answer(this,1,true)">340</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">320</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">百位：2+1=3百；十位：1+3=4十 → <strong>340</strong></div>
+    </div>
+
+    <div class="question" data-idx="1">
+      <div class="q-text">680 − 250 = ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,1,false)">420</button>
+        <button class="opt-btn" onclick="answer(this,1,true)">430</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">440</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">530</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">百：6-2=4百；十：8-5=3十 → <strong>430</strong></div>
+    </div>
+
+    <div class="question" data-idx="2">
+      <div class="q-text">400 + 350 = ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,1,false)">700</button>
+        <button class="opt-btn" onclick="answer(this,1,true)">750</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">735</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">740</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">百：4+3=7百；十：0+5=5十 → <strong>750</strong></div>
+    </div>
+
+    <div class="question" data-idx="3">
+      <div class="q-text">学校图书馆有书 560 本，又买来 220 本，共有多少本？</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,1,false)">340 本</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">770 本</button>
+        <button class="opt-btn" onclick="answer(this,1,true)">780 本</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">800 本</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">560 + 220：百5+2=7，十6+2=8 → <strong>780</strong></div>
+    </div>
+
+    <div class="question" data-idx="4">
+      <div class="q-text">小明有 890 元，花了 360 元，还剩多少元？</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,1,false)">420 元</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">430 元</button>
+        <button class="opt-btn" onclick="answer(this,1,true)">530 元</button>
+        <button class="opt-btn" onclick="answer(this,1,false)">550 元</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">890-360：百8-3=5，十9-6=3 → <strong>530</strong></div>
+    </div>
+
+    <div class="completion" id="comp1">
+      <div class="completion-stars">🌟🌟🌟</div>
+      <h3>口算高手！</h3>
+      <p>整百整十口算太厉害了！去学笔算吧！🎉</p>
+      <button class="next-btn" onclick="showLesson(2)">下一课 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!--  第二课：笔算加减法（3步）                                        -->
+<!-- ================================================================ -->
+<div class="lesson-card" id="lesson2">
+  <div style="display:flex;gap:6px;margin-bottom:1rem" id="navDots2"></div>
+
+  <!-- Step 0: 故事引入 -->
+  <div class="t-step active" id="L2S0">
+    <div class="story-box">
+      <div class="story-bird">🐦</div>
+      <div class="story-text">
+        叽叽要算 <strong>256 + 178</strong>。<br>
+        这下不能口算了，数太大！<br>
+        妈妈说：<strong>「来，用竖式！一位一位对齐来算！」</strong>
+      </div>
+    </div>
+    <div class="info-block">
+      📏 <strong>笔算关键：数位对齐，从个位算起！</strong><br>
+      个位对个位，十位对十位，百位对百位……<br>
+      从 <strong>个位</strong> 开始，一位一位向左算！
+    </div>
+  </div>
+
+  <!-- Step 1: 加法竖式动画 -->
+  <div class="t-step" id="L2S1">
+    <div class="big-formula">加法：满十进一 ➡️</div>
+    <p style="text-align:center;color:#888;font-size:.9rem;margin-bottom:.5rem">点击按钮，一步步看加法竖式怎么算：</p>
+
+    <div class="calc-wrap">
+      <div class="v-calc">
+        <div class="v-carry" id="addCarry">&nbsp;</div>
+        <div>&nbsp;2&nbsp;5&nbsp;6</div>
+        <div class="oper-row"><span>+</span><span id="addNum2">1&nbsp;7&nbsp;8</span></div>
+        <div class="result" id="addResult">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+      </div>
+    </div>
+
+    <div class="steps" id="addSteps">
+      <div class="step-row hidden" id="as0">
+        <div class="step-num">1</div>
+        <div><strong>个位</strong>：6 + 8 = <span style="color:#e74c3c">14</span>，写 <strong>4</strong>，进位 <span style="color:#f7971e">1</span></div>
+      </div>
+      <div class="step-row hidden" id="as1">
+        <div class="step-num">2</div>
+        <div><strong>十位</strong>：5 + 7 + 进位的 1 = <span style="color:#e74c3c">13</span>，写 <strong>3</strong>，进位 <span style="color:#f7971e">1</span></div>
+      </div>
+      <div class="step-row hidden" id="as2">
+        <div class="step-num">3</div>
+        <div><strong>百位</strong>：2 + 1 + 进位的 1 = <strong>4</strong></div>
+      </div>
+      <div class="step-row hidden" id="as3">
+        <div class="step-num" style="background:#38ef7d;color:#333">✓</div>
+        <div>结果：<strong style="color:#11998e;font-size:1.15rem">434</strong> ✅</div>
+      </div>
+    </div>
+    <button class="reveal-btn" id="addRevealBtn" onclick="revealAddStep()">▶ 看第一步</button>
+  </div>
+
+  <!-- Step 2: 减法竖式 -->
+  <div class="t-step" id="L2S2">
+    <div class="big-formula">减法：不够减要借位 ⬅️</div>
+    <p style="text-align:center;color:#888;font-size:.9rem;margin-bottom:.5rem">点击按钮，一步步看减法竖式：</p>
+
+    <div class="calc-wrap">
+      <div class="v-calc">
+        <div class="v-carry" id="subBorrow" style="color:#e74c3c">&nbsp;</div>
+        <div>&nbsp;4&nbsp;3&nbsp;5</div>
+        <div class="oper-row"><span>−</span><span>2&nbsp;6&nbsp;7</span></div>
+        <div class="result" id="subResult">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+      </div>
+    </div>
+
+    <div class="steps" id="subSteps">
+      <div class="step-row hidden" id="ss0">
+        <div class="step-num" style="background:#e74c3c">1</div>
+        <div><strong>个位</strong>：5 &lt; 7，不够减！向十位<strong style="color:#e74c3c">借 1</strong>，变成 15 − 7 = <strong>8</strong></div>
+      </div>
+      <div class="step-row hidden" id="ss1">
+        <div class="step-num" style="background:#e74c3c">2</div>
+        <div><strong>十位</strong>：3 借出去 1 剩 2，2 &lt; 6 不够！向百位<strong style="color:#e74c3c">借 1</strong>，12 − 6 = <strong>6</strong></div>
+      </div>
+      <div class="step-row hidden" id="ss2">
+        <div class="step-num" style="background:#e74c3c">3</div>
+        <div><strong>百位</strong>：4 借出去 1 剩 3，3 − 2 = <strong>1</strong></div>
+      </div>
+      <div class="step-row hidden" id="ss3">
+        <div class="step-num" style="background:#38ef7d;color:#333">✓</div>
+        <div>结果：<strong style="color:#11998e;font-size:1.15rem">168</strong> ✅</div>
+      </div>
+    </div>
+    <button class="reveal-btn" id="subRevealBtn" onclick="revealSubStep()">▶ 看第一步</button>
+
+    <div class="carry-hint">
+      ⚠️ <strong>退位口诀记一记：</strong><br>
+      个位不够减 → 向十位借 1 当 10，加上原来的数继续减<br>
+      十位不够减 → 向百位借 1 当 10，同样的方法！
+    </div>
+  </div>
+
+  <div class="step-nav" id="nav2">
+    <button class="sn-btn prev-btn" id="prev2" onclick="prevStep(2)" disabled>← 上一步</button>
+    <div class="step-dots" id="navDots2"></div>
+    <button class="sn-btn" id="next2" onclick="nextOrQuiz(2)">下一步 →</button>
+  </div>
+
+  <div class="quiz-section" id="quiz2" style="display:none">
+    <div class="quiz-title">✏️ 练一练！（5道题）</div>
+    <div class="quiz-progress" id="qp2">已答 0 / 5 题</div>
+
+    <div class="question show" data-idx="0">
+      <div class="q-text">145 + 237 = ?</div>
+      <div class="q-sub">提示：个位 5+7=12，进 1；十位 4+3+1=8；百位 1+2=3</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,2,false)">372</button>
+        <button class="opt-btn" onclick="answer(this,2,true)">382</button>
+        <button class="opt-btn" onclick="answer(this,2,false)">392</button>
+        <button class="opt-btn" onclick="answer(this,2,false)">362</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">个位：5+7=12，写2进1；十位：4+3+1=8；百位：1+2=3 → <strong>382</strong></div>
+    </div>
+
+    <div class="question" data-idx="1">
+      <div class="q-text">563 + 278 = ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,2,false)">831</button>
+        <button class="opt-btn" onclick="answer(this,2,false)">830</button>
+        <button class="opt-btn" onclick="answer(this,2,true)">841</button>
+        <button class="opt-btn" onclick="answer(this,2,false)">851</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">个位3+8=11进1；十位6+7+1=14进1；百位5+2+1=8 → <strong>841</strong></div>
+    </div>
+
+    <div class="question" data-idx="2">
+      <div class="q-text">700 − 358 = ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,2,false)">352</button>
+        <button class="opt-btn" onclick="answer(this,2,false)">332</button>
+        <button class="opt-btn" onclick="answer(this,2,true)">342</button>
+        <button class="opt-btn" onclick="answer(this,2,false)">362</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">个位0借位=10-8=2；十位0借位=9-5=4（已借）；百位6-3=3 → <strong>342</strong></div>
+    </div>
+
+    <div class="question" data-idx="3">
+      <div class="q-text">小明有 500 元，买了一本 238 元的书，还剩多少？</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,2,false)">252 元</button>
+        <button class="opt-btn" onclick="answer(this,2,true)">262 元</button>
+        <button class="opt-btn" onclick="answer(this,2,false)">272 元</button>
+        <button class="opt-btn" onclick="answer(this,2,false)">242 元</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">500-238：退位减，个位0借→10-8=2；十位借→9-3=6；百4-2=2 → <strong>262</strong></div>
+    </div>
+
+    <div class="question" data-idx="4">
+      <div class="q-text">操场跑一圈 486 米，跑 2 圈是多少米？（486 + 486 = ?）</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,2,false)">962 米</button>
+        <button class="opt-btn" onclick="answer(this,2,true)">972 米</button>
+        <button class="opt-btn" onclick="answer(this,2,false)">982 米</button>
+        <button class="opt-btn" onclick="answer(this,2,false)">952 米</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">486+486：个位6+6=12进1；十位8+8+1=17进1；百4+4+1=9 → <strong>972</strong></div>
+    </div>
+
+    <div class="completion" id="comp2">
+      <div class="completion-stars">🌟🌟🌟</div>
+      <h3>笔算高手！进退位都掌握了！</h3>
+      <p>最后学估算，更方便！🎉</p>
+      <button class="next-btn" onclick="showLesson(3)">下一课 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!--  第三课：估算（3步）                                              -->
+<!-- ================================================================ -->
+<div class="lesson-card" id="lesson3">
+  <div style="display:flex;gap:6px;margin-bottom:1rem" id="navDots3"></div>
+
+  <!-- Step 0: 故事引入 -->
+  <div class="t-step active" id="L3S0">
+    <div class="story-box">
+      <div class="story-bird">🐦</div>
+      <div class="story-text">
+        叽叽去超市，看到苹果 <strong>298 元</strong>，香蕉 <strong>312 元</strong>。<br>
+        「妈妈，够不够 700 元？」<br>
+        不用精确计算！<strong>用估算快速判断</strong>！
+      </div>
+    </div>
+    <div class="info-block">
+      🔑 <strong>估算 = 把数变成整百数，再快速计算！</strong><br>
+      不需要精确答案，只需判断<strong>大约是多少</strong>
+    </div>
+  </div>
+
+  <!-- Step 1: 四舍五入 + 数轴 -->
+  <div class="t-step" id="L3S1">
+    <div class="big-formula">四舍五入到整百 🎯</div>
+    <div class="info-block">
+      看十位数字：<br>
+      ≥ 5（5、6、7、8、9）→ <strong>向上进到整百</strong><br>
+      &lt; 5（0、1、2、3、4）→ <strong>向下舍到整百</strong>
+    </div>
+
+    <div class="est-line-wrap">
+      <p style="font-weight:700;color:#11998e;margin-bottom:.5rem">🌰 189 估算：</p>
+      <div class="est-line" id="estLine1">
+        <div class="est-bar"></div>
+        <div class="est-tick" style="left:5%"><div class="vline" style="background:#555;width:2px;height:18px"></div><div class="lbl">100</div></div>
+        <div class="est-tick" style="left:50%" id="estMid"><div class="vline" style="background:#f7971e;width:2px;height:18px"></div><div class="lbl" style="color:#f7971e">150（中间）</div></div>
+        <div class="est-tick" style="left:82%"><div class="vline" style="background:#e74c3c;width:2px;height:18px"></div><div class="lbl" style="color:#e74c3c">189</div></div>
+        <div class="est-tick" style="left:93%"><div class="vline" style="background:#555;width:2px;height:18px"></div><div class="lbl">200</div></div>
+      </div>
+      <p style="color:#555;font-size:.9rem">189 > 150（更靠近 200）→ 十位是 8（≥5）→ <strong>估算为 200</strong></p>
+    </div>
+
+    <div class="steps">
+      <div class="step-row">
+        <div class="step-num">1</div>
+        <div>找到十位数字</div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">2</div>
+        <div>十位 ≥ 5：往大写（百位+1，后两位变00）</div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">3</div>
+        <div>十位 &lt; 5：往小写（百位不变，后两位变00）</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2: 互动估算练习 -->
+  <div class="t-step" id="L3S2">
+    <div class="est-line-wrap">
+      <div class="est-question" id="estQuestion">把下面的数估算成整百数：</div>
+      <div id="estTarget" style="font-size:2.5rem;font-weight:900;color:#11998e;text-align:center;margin:.6rem 0;animation:pulseFormula 1.5s ease-in-out infinite"></div>
+      <div class="est-options" id="estOpts"></div>
+      <div id="estFb" style="text-align:center;font-weight:700;min-height:1.3rem;margin-top:.6rem;font-size:1rem"></div>
+      <div id="estProgress" style="text-align:center;color:#aaa;font-size:.85rem;margin-top:.3rem"></div>
+    </div>
+  </div>
+
+  <div class="step-nav" id="nav3">
+    <button class="sn-btn prev-btn" id="prev3" onclick="prevStep(3)" disabled>← 上一步</button>
+    <div class="step-dots" id="navDots3"></div>
+    <button class="sn-btn" id="next3" onclick="nextOrQuiz(3)">下一步 →</button>
+  </div>
+
+  <div class="quiz-section" id="quiz3" style="display:none">
+    <div class="quiz-title">✏️ 练一练！（5道题）</div>
+    <div class="quiz-progress" id="qp3">已答 0 / 5 题</div>
+
+    <div class="question show" data-idx="0">
+      <div class="q-text">191 估算成整百是___</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,3,false)">100</button>
+        <button class="opt-btn" onclick="answer(this,3,true)">200</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">190</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">300</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">十位是 9（≥5），进一 → <strong>200</strong></div>
+    </div>
+
+    <div class="question" data-idx="1">
+      <div class="q-text">348 估算成整百是___</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,3,true)">300</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">400</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">350</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">340</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">十位是 4（&lt;5），舍去 → <strong>300</strong></div>
+    </div>
+
+    <div class="question" data-idx="2">
+      <div class="q-text">估算：198 + 403 ≈ ___</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,3,false)">500</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">700</button>
+        <button class="opt-btn" onclick="answer(this,3,true)">600</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">400</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">198≈200，403≈400，200+400 = <strong>600</strong></div>
+    </div>
+
+    <div class="question" data-idx="3">
+      <div class="q-text">估算：596 − 312 ≈ ___</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,3,false)">200</button>
+        <button class="opt-btn" onclick="answer(this,3,true)">300</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">400</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">100</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">596≈600，312≈300，600-300 = <strong>300</strong></div>
+    </div>
+
+    <div class="question" data-idx="4">
+      <div class="q-text">小明约有 298 张贴纸，小红约有 401 张，两人合起来大约有多少张？</div>
+      <div class="options">
+        <button class="opt-btn" onclick="answer(this,3,false)">500 张</button>
+        <button class="opt-btn" onclick="answer(this,3,true)">700 张</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">600 张</button>
+        <button class="opt-btn" onclick="answer(this,3,false)">800 张</button>
+      </div>
+      <div class="feedback"></div>
+      <button class="hint-btn" onclick="showHint(this)">💡 看提示</button>
+      <div class="hint-box">298≈300，401≈400，300+400 = <strong>700</strong></div>
+    </div>
+
+    <div class="completion" id="comp3">
+      <div class="completion-stars">🏆✨🎊</div>
+      <h3>第二单元全部完成！</h3>
+      <p>口算、笔算、估算全都掌握啦！超棒！去奖励商店看看？🎉</p>
+      <button class="next-btn" onclick="window.location.href='rewards.html'">🏆 去奖励商店</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- lesson-area -->
+
+<script>
+// ================================================
+//  全局状态
+// ================================================
+let stars = parseInt(localStorage.getItem('mq_stars') || '0');
+const lessonCorrect  = {1:0,2:0,3:0};
+const lessonAnswered = {1:0,2:0,3:0};
+const lessonStep     = {1:0,2:0,3:0};
+const lessonMaxStep  = {1:2,2:2,3:2};
+document.getElementById('starCount').textContent=stars;
+const PRAISES=['太棒了！⭐','答对啦！🎉','你真厉害！🌟','数学小天才！✨','正确！加油！💪','棒极了！🎊'];
+
+// 数块初始化
+function buildBlocks(idA, idB) {
+  const a=document.getElementById(idA);
+  const b=document.getElementById(idB);
+  if(!a||!b)return;
+  // 320: 3个百块 + 2个十块
+  for(let i=0;i<3;i++) {
+    const d=document.createElement('div');d.className='block-100';
+    d.style.animationDelay=(i*.1)+'s';d.textContent='百\n100';a.appendChild(d);
+  }
+  for(let i=0;i<2;i++) {
+    const d=document.createElement('div');d.className='block-10';
+    d.style.animationDelay=(.3+i*.1)+'s';d.textContent='十';a.appendChild(d);
+  }
+  // 150: 1个百 + 5个十
+  const d2=document.createElement('div');d2.className='block-100';
+  d2.style.animationDelay='0s';d2.textContent='百\n100';b.appendChild(d2);
+  for(let i=0;i<5;i++) {
+    const d=document.createElement('div');d.className='block-10';
+    d.style.animationDelay=(.1+i*.08)+'s';d.textContent='十';b.appendChild(d);
+  }
+}
+buildBlocks('blocksA','blocksB');
+
+// ================================================
+//  切换课时
+// ================================================
+function showLesson(n) {
+  document.querySelectorAll('.lesson-card').forEach((c,i) =>
+    c.classList.toggle('active', i===n-1));
+  document.querySelectorAll('.lesson-btn').forEach((b,i) =>
+    b.classList.toggle('active', i===n-1));
+}
+
+// ================================================
+//  分步导航
+// ================================================
+function initNavDots(lesson) {
+  const max=lessonMaxStep[lesson];
+  const el=document.getElementById('navDots'+lesson);
+  if(!el)return; el.innerHTML='';
+  for(let i=0;i<=max;i++){
+    const d=document.createElement('div');d.className='sdot'+(i===0?' current':'');
+    d.id=`dot${lesson}_${i}`;el.appendChild(d);
+  }
+}
+[1,2,3].forEach(initNavDots);
+
+function updateDots(lesson){
+  const step=lessonStep[lesson],max=lessonMaxStep[lesson];
+  for(let i=0;i<=max;i++){
+    const d=document.getElementById(`dot${lesson}_${i}`);if(!d)continue;
+    d.className='sdot';
+    if(i<step)d.classList.add('done');
+    if(i===step)d.classList.add('current');
+  }
+  document.getElementById('prev'+lesson).disabled=(step===0);
+  document.getElementById('next'+lesson).textContent=step<max?'下一步 →':'🚀 开始练习！';
+}
+
+function nextOrQuiz(lesson){
+  const step=lessonStep[lesson],max=lessonMaxStep[lesson];
+  if(step<max){ goToStep(lesson,step+1); }
+  else{
+    document.getElementById('nav'+lesson).style.display='none';
+    document.getElementById('quiz'+lesson).style.display='block';
+    document.getElementById('quiz'+lesson).scrollIntoView({behavior:'smooth',block:'start'});
+  }
+}
+function prevStep(lesson){ if(lessonStep[lesson]>0)goToStep(lesson,lessonStep[lesson]-1); }
+function goToStep(lesson,n){
+  document.querySelectorAll(`#lesson${lesson} .t-step`).forEach((s,i)=>
+    s.classList.toggle('active',i===n));
+  lessonStep[lesson]=n;updateDots(lesson);
+  if(lesson===3&&n===2)initEstQuiz();
+}
+
+// ================================================
+//  逐步揭示 - 第一课
+// ================================================
+let revealIdx1=0;
+function revealStep(l){
+  if(revealIdx1>=3){ document.getElementById('revealBtn1').textContent='✅ 全部展示完毕！';return; }
+  document.getElementById('cs1r'+revealIdx1).classList.replace('hidden','reveal');
+  revealIdx1++;
+  if(revealIdx1>=3)document.getElementById('revealBtn1').textContent='✅ 看完了！';
+  else document.getElementById('revealBtn1').textContent='▶ 下一步';
+}
+
+// ================================================
+//  逐步揭示 - 加法竖式
+// ================================================
+const ADD_RESULTS=['&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;','&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4','&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;34','&nbsp;&nbsp;&nbsp;&nbsp;434'];
+const ADD_CARRIES=['&nbsp;','<span style="color:#f7971e">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1</span>','<span style="color:#f7971e">&nbsp;&nbsp;&nbsp;&nbsp;11</span>','<span style="color:#f7971e">&nbsp;&nbsp;&nbsp;&nbsp;11</span>'];
+let addStep=0;
+function revealAddStep(){
+  if(addStep>=4){document.getElementById('addRevealBtn').textContent='✅ 完成！';return;}
+  if(addStep<4) document.getElementById('as'+addStep)?.classList.replace('hidden','reveal');
+  document.getElementById('addResult').innerHTML=ADD_RESULTS[addStep]||ADD_RESULTS[3];
+  document.getElementById('addCarry').innerHTML=ADD_CARRIES[addStep]||ADD_CARRIES[3];
+  addStep++;
+  document.getElementById('addRevealBtn').textContent=addStep<4?'▶ 下一步':'✅ 完成！';
+}
+
+// ================================================
+//  逐步揭示 - 减法竖式
+// ================================================
+const SUB_RESULTS=['&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;','&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;8','&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;68','&nbsp;&nbsp;&nbsp;&nbsp;168'];
+const SUB_BORROWS=['&nbsp;','<span style="color:#e74c3c">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;借</span>','<span style="color:#e74c3c">&nbsp;&nbsp;&nbsp;&nbsp;借借</span>','<span style="color:#e74c3c">&nbsp;&nbsp;&nbsp;&nbsp;借借</span>'];
+let subStep=0;
+function revealSubStep(){
+  if(subStep>=4){document.getElementById('subRevealBtn').textContent='✅ 完成！';return;}
+  if(subStep<4) document.getElementById('ss'+subStep)?.classList.replace('hidden','reveal');
+  document.getElementById('subResult').innerHTML=SUB_RESULTS[subStep]||SUB_RESULTS[3];
+  document.getElementById('subBorrow').innerHTML=SUB_BORROWS[subStep]||SUB_BORROWS[3];
+  subStep++;
+  document.getElementById('subRevealBtn').textContent=subStep<4?'▶ 下一步':'✅ 完成！';
+}
+
+// ================================================
+//  口算闯关（第一课 Step2）
+// ================================================
+const ORAL_Q=[
+  {q:'300 + 200 = ?', a:500, opts:[500,400,600,700]},
+  {q:'450 − 150 = ?', a:300, opts:[300,200,400,250]},
+  {q:'640 + 230 = ?', a:870, opts:[870,860,880,800]},
+];
+let oqIdx=0;
+function initOralQuiz(){oqIdx=0;showOralQ();}
+function showOralQ(){
+  if(oqIdx>=ORAL_Q.length){
+    document.getElementById('oralQuizArea').style.display='none';
+    document.getElementById('oralDone').style.display='block';
+    return;
+  }
+  const q=ORAL_Q[oqIdx];
+  document.getElementById('oralQuestion').textContent=q.q;
+  document.getElementById('oralFb').textContent='';
+  const opts=document.getElementById('oralOpts');opts.innerHTML='';
+  [...q.opts].sort(()=>Math.random()-.5).forEach(o=>{
+    const btn=document.createElement('button');btn.className='est-opt';
+    btn.textContent=o;btn.style.fontFamily='inherit';
+    btn.onclick=()=>{
+      opts.querySelectorAll('.est-opt').forEach(b=>b.disabled=true);
+      if(o===q.a){
+        btn.classList.add('correct');document.getElementById('oralFb').textContent='✅ 闯关成功！';
+        document.getElementById('oralFb').style.color='#28a745';
+        earnStar();setTimeout(()=>{oqIdx++;showOralQ();},900);
+      }else{
+        btn.classList.add('wrong');document.getElementById('oralFb').textContent='❌ 再想想！';
+        document.getElementById('oralFb').style.color='#dc3545';
+        opts.querySelectorAll('.est-opt').forEach(b=>b.disabled=false);
+      }
+    };
+    opts.appendChild(btn);
+  });
+}
+initOralQuiz();
+
+// ================================================
+//  互动估算（第三课 Step2）
+// ================================================
+const EST_Q=[
+  {n:352, a:400, opts:[300,400,350,450]},
+  {n:481, a:500, opts:[400,500,480,550]},
+  {n:149, a:100, opts:[100,200,150,140]},
+  {n:267, a:300, opts:[200,300,270,250]},
+];
+let eqIdx=0;
+function initEstQuiz(){eqIdx=0;showEstQ();}
+function showEstQ(){
+  if(eqIdx>=EST_Q.length){
+    document.getElementById('estTarget').textContent='🎉 全部正确！';
+    document.getElementById('estOpts').innerHTML='';
+    document.getElementById('estFb').textContent='';
+    document.getElementById('estProgress').textContent='';
+    return;
+  }
+  const q=EST_Q[eqIdx];
+  document.getElementById('estTarget').textContent=q.n;
+  document.getElementById('estFb').textContent='';
+  document.getElementById('estProgress').textContent=`第 ${eqIdx+1} / ${EST_Q.length} 题`;
+  const opts=document.getElementById('estOpts');opts.innerHTML='';
+  [...q.opts].sort(()=>Math.random()-.5).forEach(o=>{
+    const btn=document.createElement('button');btn.className='est-opt';
+    btn.textContent=o+'整';btn.style.fontFamily='inherit';
+    btn.onclick=()=>{
+      opts.querySelectorAll('.est-opt').forEach(b=>b.disabled=true);
+      if(o===q.a){
+        btn.classList.add('correct');document.getElementById('estFb').textContent='✅ 正确！';
+        document.getElementById('estFb').style.color='#28a745';
+        earnStar();setTimeout(()=>{eqIdx++;showEstQ();},900);
+      }else{
+        btn.classList.add('wrong');
+        document.getElementById('estFb').textContent=`❌ 十位是 ${String(q.n)[1]}，再想想四舍五入！`;
+        document.getElementById('estFb').style.color='#dc3545';
+        opts.querySelectorAll('.est-opt').forEach(b=>b.disabled=false);
+        // 高亮正确
+        opts.querySelectorAll('.est-opt').forEach(b=>{if(parseInt(b.textContent)===q.a)b.style.border='2px solid #28a745';});
+      }
+    };
+    opts.appendChild(btn);
+  });
+}
+
+// ================================================
+//  答题
+// ================================================
+function answer(btn,lesson,isCorrect){
+  const q=btn.closest('.question');
+  const allBtns=q.querySelectorAll('.opt-btn');allBtns.forEach(b=>b.disabled=true);
+  const fb=q.querySelector('.feedback'),idx=parseInt(q.dataset.idx);
+  if(isCorrect){
+    btn.classList.add('correct');fb.textContent=PRAISES[Math.floor(Math.random()*PRAISES.length)];fb.className='feedback ok';
+    lessonCorrect[lesson]++;earnStar();window.playCorrect?.();
+  }else{
+    btn.classList.add('wrong');allBtns.forEach(b=>{if(b.getAttribute('onclick').includes('true'))b.classList.add('correct');});
+    fb.textContent='❌ 没关系！看看提示再想想～';fb.className='feedback err';window.playWrong?.();
+    const hb=q.querySelector('.hint-btn');if(hb)hb.classList.add('show');
+  }
+  lessonAnswered[lesson]++;
+  document.getElementById('qp'+lesson).textContent=`已答 ${lessonAnswered[lesson]} / 5 题，答对 ${lessonCorrect[lesson]} 题`;
+  setTimeout(()=>{
+    q.classList.remove('show');
+    const all=q.closest('.quiz-section').querySelectorAll('.question');
+    if(idx+1<all.length)all[idx+1].classList.add('show');
+    else{document.getElementById('comp'+lesson).classList.add('show');window.playComplete?.();launchConfetti();saveDone(lesson);}
+  },1400);
+}
+
+function showHint(btn){
+  const box=btn.nextElementSibling;box.classList.toggle('show');
+  btn.textContent=box.classList.contains('show')?'💡 收起提示':'💡 看提示';
+}
+
+function earnStar(){
+  stars++;localStorage.setItem('mq_stars',stars);document.getElementById('starCount').textContent=stars;
+  const el=document.createElement('span');el.textContent='⭐';
+  el.style.cssText='position:fixed;font-size:2rem;pointer-events:none;z-index:999;right:1.4rem;top:.8rem;animation:flystar 1s ease-out forwards;';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1000);window.playStar?.();
+}
+function saveDone(lesson){const p=parseInt(localStorage.getItem('mq_ch2')||'0');if(lesson>p)localStorage.setItem('mq_ch2',lesson);}
+function launchConfetti(){
+  const pool=['🎉','🎊','⭐','🌟','🎈','🎀'];
+  for(let i=0;i<22;i++){const el=document.createElement('span');el.className='confetti-piece';el.textContent=pool[Math.floor(Math.random()*pool.length)];el.style.cssText=`left:${Math.random()*100}vw;top:-20px;font-size:${1+Math.random()*1.4}rem;animation-duration:${1.5+Math.random()*1.5}s;animation-delay:${Math.random()*.5}s;`;document.body.appendChild(el);setTimeout(()=>el.remove(),3500);}
+}
+
+const ks=document.createElement('style');
+ks.textContent='@keyframes flystar{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-70px) scale(2.2)}}';
+document.head.appendChild(ks);
+</script>
+<script src="sound.js"></script>
+</body>
+</html>
